@@ -76,6 +76,11 @@ namespace NuggetCreek.Game
             public bool freeHireUsed;
             public bool returnGiftGiven;
             public int featuresAnnounced;
+            public int wallsHit;
+            public bool claimOfferSent;
+            public double claimStartPlaySeconds;
+            public double lastTierPlaySeconds;
+            public double lastRegionPlaySeconds;
             public int sessions;
             public long firstDay;
             public long spentCents;
@@ -228,6 +233,11 @@ namespace NuggetCreek.Game
                 FreeHireUsed = data.freeHireUsed,
                 ReturnGiftGiven = data.returnGiftGiven,
                 FeaturesAnnounced = data.featuresAnnounced,
+                WallsHit = data.wallsHit,
+                ClaimOfferSent = data.claimOfferSent,
+                ClaimStartPlaySeconds = data.claimStartPlaySeconds,
+                LastTierPlaySeconds = data.lastTierPlaySeconds,
+                LastRegionPlaySeconds = data.lastRegionPlaySeconds,
                 Sessions = data.sessions,
                 FirstDay = data.firstDay,
                 SpentCents = data.spentCents,
@@ -345,6 +355,11 @@ namespace NuggetCreek.Game
                 freeHireUsed = progress.FreeHireUsed,
                 returnGiftGiven = progress.ReturnGiftGiven,
                 featuresAnnounced = progress.FeaturesAnnounced,
+                wallsHit = progress.WallsHit,
+                claimOfferSent = progress.ClaimOfferSent,
+                claimStartPlaySeconds = progress.ClaimStartPlaySeconds,
+                lastTierPlaySeconds = progress.LastTierPlaySeconds,
+                lastRegionPlaySeconds = progress.LastRegionPlaySeconds,
                 sessions = progress.Sessions,
                 firstDay = progress.FirstDay,
                 spentCents = progress.SpentCents,
