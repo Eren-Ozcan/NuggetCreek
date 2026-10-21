@@ -85,6 +85,9 @@ namespace NuggetCreek.Core
         /// <summary>Gem Pouches put on the water this game day.</summary>
         public int PouchesToday;
 
+        /// <summary>Extra Shifts bought this game day.</summary>
+        public int ExtraShiftsToday;
+
         /// <summary>Guild perk ranks, indexed like <see cref="GameCatalog.Perks"/>.</summary>
         public int[] PerkRanks = new int[GameCatalog.Perks.Count];
 
@@ -353,6 +356,7 @@ namespace NuggetCreek.Core
             CratesWaiting = Math.Max(0, CratesWaiting);
             PouchesWaiting = Math.Max(0, PouchesWaiting);
             PouchesToday = Math.Max(0, PouchesToday);
+            ExtraShiftsToday = Math.Max(0, ExtraShiftsToday);
             if (double.IsNaN(CrateSecondsLeft))
                 CrateSecondsLeft = -1;
             if (double.IsNaN(PouchSecondsLeft))

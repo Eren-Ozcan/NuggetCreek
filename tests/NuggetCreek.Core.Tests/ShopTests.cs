@@ -390,6 +390,29 @@ namespace NuggetCreek.Core.Tests
         }
 
         [Test]
+        public void ExtraShiftSellsTwoADayAndRestocksNextGameDay()
+        {
+            long day = Friday - 4;
+            GameSession session = NewSession(new PlayerProgress { ManualCollected = 100, Gems = 100, AmosLevel = 1 }, day);
+            for (int i = 0; i < 2; i++)
+            {
+                Assert.That(session.BuyBoost(ShopBoost.ExtraShift), Is.True, "shift " + (i + 1));
+                session.TickShop(60);
+            }
+            Assert.That(session.ExtraShiftsLeftToday, Is.Zero);
+            Assert.That(session.BoostSoldOutToday(ShopBoost.ExtraShift), Is.True);
+            Assert.That(session.BuyBoost(ShopBoost.ExtraShift), Is.False);
+            Assert.That(session.Progress.Gems, Is.EqualTo(90));
+            // The cap is Extra Shift's own; the other boosts stay unlimited.
+            Assert.That(session.BoostSoldOutToday(ShopBoost.GoldWash), Is.False);
+            Assert.That(session.BuyBoost(ShopBoost.GoldWash), Is.True);
+
+            GoTo(session, day + 1, 1 * Hour);
+            Assert.That(session.ExtraShiftsLeftToday, Is.EqualTo(2));
+            Assert.That(session.BuyBoost(ShopBoost.ExtraShift), Is.True);
+        }
+
+        [Test]
         public void RichVeinQueuesOneGiantNugget()
         {
             GameSession session = NewSession(new PlayerProgress { ManualCollected = 100, Gems = 20 });

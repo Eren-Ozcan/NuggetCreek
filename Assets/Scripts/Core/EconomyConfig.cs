@@ -343,6 +343,9 @@ namespace NuggetCreek.Core
         /// <summary>Extra Shift pays this many seconds of idle income at once.</summary>
         public double ExtraShiftSeconds = 2 * 3600;
 
+        /// <summary>Extra Shifts that can be bought in one game day; without a cap spare Gems skip whole creeks.</summary>
+        public int ExtraShiftsPerDay = 2;
+
         public double StarterOfferHours = 72;
 
         public double WelcomeOfferHours = 24;

@@ -258,8 +258,14 @@ namespace NuggetCreek.Core
 
         public bool BoostLocked(ShopBoost boost) => boost == ShopBoost.ExtraShift && !IdleActive;
 
+        /// <summary>Extra Shifts still for sale this game day.</summary>
+        public int ExtraShiftsLeftToday => Math.Max(0, Config.ExtraShiftsPerDay - Progress.ExtraShiftsToday);
+
+        /// <summary>True when the boost has no stock left until the next game day.</summary>
+        public bool BoostSoldOutToday(ShopBoost boost) => boost == ShopBoost.ExtraShift && ExtraShiftsLeftToday <= 0;
+
         public bool CanBuyBoost(ShopBoost boost) =>
-            !BoostLocked(boost) && BoostCooldown(boost) <= 0 && CanAffordGems(Config.ShopBoostGems);
+            !BoostLocked(boost) && !BoostSoldOutToday(boost) && BoostCooldown(boost) <= 0 && CanAffordGems(Config.ShopBoostGems);
 
         /// <summary>Dollars Extra Shift would pay right now.</summary>
         public BigNumber ExtraShiftPayout => IdleRate * Config.ExtraShiftSeconds;
@@ -275,6 +281,7 @@ namespace NuggetCreek.Core
                     break;
                 case ShopBoost.ExtraShift:
                     Earn(ExtraShiftPayout, IncomeSource.Idle);
+                    Progress.ExtraShiftsToday++;
                     break;
                 case ShopBoost.RichVein:
                     Progress.PendingGiantNuggets++;

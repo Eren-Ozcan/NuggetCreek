@@ -89,6 +89,7 @@ namespace NuggetCreek.Core
             Progress.FreeWashUsed = false;
             Progress.AdWashes = 0;
             Progress.PouchesToday = 0;
+            Progress.ExtraShiftsToday = 0;
             StartDayOffers();
             return true;
         }
