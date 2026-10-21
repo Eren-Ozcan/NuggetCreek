@@ -96,6 +96,7 @@ namespace NuggetCreek.Game
         CloudChoiceModal cloudChoice;
         PlayerProgress pendingCloud;
         SettingsPanel settings;
+        ScreenTracker screens;
 
         float autosaveIn = AutosaveSeconds;
         bool returnPending;
@@ -207,6 +208,7 @@ namespace NuggetCreek.Game
                     session.TickPlay(dt);
             }
             offlineModal.Tick(Time.unscaledDeltaTime);
+            screens.Tick(Time.realtimeSinceStartup);
             notifications.Tick();
             UpdateNotifAsk(modalOpen);
             UpdateInterstitial(modalOpen || notifAsk.IsOpen);
@@ -259,7 +261,13 @@ namespace NuggetCreek.Game
             {
                 motherLode.FinishNow();
                 session.ClearPendingInterstitial();
-                session.Events.Emit("session_end", session.EndSessionParameters(Time.realtimeSinceStartup - foregroundSince));
+                var end = new List<(string, object)>(session.EndSessionParameters(Time.realtimeSinceStartup - foregroundSince))
+                {
+                    ("last_screen", screens.Current ?? ScreenTracker.Main),
+                    ("last_screen_secs", (long)screens.CurrentSeconds(Time.realtimeSinceStartup)),
+                };
+                session.Events.Emit("session_end", end.ToArray());
+                screens.Reset();
                 pausedAtUtc = DateTime.UtcNow;
                 wasPaused = true;
                 ScheduleNotifications();
@@ -608,6 +616,25 @@ namespace NuggetCreek.Game
                 cloud.KeepLocal();
             };
             cloudChoice.LoadCloud += () => RestoreFromCloud(pendingCloud, "chosen");
+
+            // Topmost first: what covers what on screen.
+            screens = new ScreenTracker(session.Events, () => tutorial.IsActive)
+                .Add("privacy", () => gate.IsOpen)
+                .Add("cloud_choice", () => cloudChoice.IsOpen)
+                .Add("notif_ask", () => notifAsk.IsOpen)
+                .Add("offline", () => offlineModal.IsOpen)
+                .Add("crew_candidates", () => candidateModal.IsOpen)
+                .Add("chest", () => chestModal.IsOpen)
+                .Add("crate", () => crateModal.IsOpen)
+                .Add("pouch", () => pouchModal.IsOpen)
+                .Add("mother_lode", () => motherLode.IsActive)
+                .Add("shop", () => shop.IsOpen)
+                .Add("settings", () => settings.IsOpen)
+                .Add("collection", () => collection.IsOpen)
+                .Add("guild", () => guild.IsOpen)
+                .Add("daily", () => daily.IsOpen)
+                .Add("map", () => map.IsOpen)
+                .Add("upgrades", () => upgrades.IsOpen);
         }
 
         // --- Cloud backup (design doc 13.1) ---

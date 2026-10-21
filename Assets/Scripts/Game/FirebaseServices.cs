@@ -145,6 +145,25 @@ namespace NuggetCreek.Game
         }
 
         /// <summary>
+        /// One line in the crash report's log, so a crash shows what the player did before it.
+        /// Crashlytics keeps the last 64 KB; lines from before Firebase is up are dropped.
+        /// </summary>
+        public static void Breadcrumb(string line)
+        {
+            if (Application.isEditor || collectionOff || !Ready)
+                return;
+            Crashlytics.Log(line);
+        }
+
+        /// <summary>A key shown on every crash report from now on (the screen, the creek ...).</summary>
+        public static void SetCrashKey(string key, string value)
+        {
+            if (Application.isEditor || collectionOff || !Ready)
+                return;
+            Crashlytics.SetCustomKey(key, value);
+        }
+
+        /// <summary>
         /// "Delete my data" (design doc 14.2): clears the analytics id and everything logged on
         /// this device, then stops collecting until the age screen is answered again; the new
         /// answer starts under a new id.
