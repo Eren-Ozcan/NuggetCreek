@@ -7,7 +7,7 @@ before every Play upload.
 |---|---|---:|---:|---|
 | Core unit tests | `tests/NuggetCreek.Core.Tests` | 439 | < 1 s | `dotnet test tests/NuggetCreek.Core.Tests` |
 | PlayMode tests | `Assets/Tests/PlayMode` | 28 | ~3 min | `Unity.exe -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults <file>` (editor closed) |
-| Balance bot | `tests/NuggetCreek.Balance` | 5 runs x 30 game days | ~25 s | `dotnet run --project tests/NuggetCreek.Balance` |
+| Balance bot | `tests/NuggetCreek.Balance` | 5 runs x 35 game days | ~25 s | `dotnet run --project tests/NuggetCreek.Balance` |
 | Device pass | `scripts/android-device-tests.sh` | 8 steps | ~8 min | build a dev or measure APK, connect a phone, run the script |
 
 `scripts/android-measure.sh` stays the performance check (APK size, PSS and FPS after two
@@ -103,6 +103,11 @@ a development build adds about 50 MB of code.
   badge above it.
 - The balance bot failed its gate because one run of five ends a day before Echo Gorge
   (target day 28.3 of 30). A creek due in the run's last tenth may now miss in one run.
+- The bot never spent spare Gems, so the shop's Extra Shift (2 h of income for 5 Gems) went
+  unmeasured. Spending them opened creeks up to 47% early. Extra Shift is now capped per game
+  day, the target player spends spare Gems on it, and the costs were recalibrated. The bot runs
+  35 days so Echo Gorge is measured, not cut off. The opening session's creeks are judged on
+  the player who watches no ads, the player they are solved for.
 
 ## Known gaps
 
