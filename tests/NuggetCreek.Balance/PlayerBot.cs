@@ -18,6 +18,8 @@ namespace NuggetCreek.Balance
         public RebirthPolicy Rebirth = RebirthPolicy.Suggested;
         public bool HiresCrew = true;
         public bool DoesDaily = true;
+        /// <summary>Gems left after the next hire and the third gear slot buy Extra Shifts (shop, capped a day).</summary>
+        public bool ShiftsSpareGems = true;
 
         public string Name = "typical";
         /// <summary>Session start times, hours after local midnight.</summary>
@@ -429,6 +431,16 @@ namespace NuggetCreek.Balance
                 int? slot = session.ThirdGearSlotCost;
                 if (session.BuyThirdGearSlot())
                     report.SpendGems("third gear slot", slot ?? 0);
+            }
+            if (profile.ShiftsSpareGems)
+            {
+                int reserve = (session.CrewHireCost ?? 0) + (session.GearUnlocked ? session.ThirdGearSlotCost ?? 0 : 0);
+                if (session.Progress.Gems - config.ShopBoostGems >= reserve && session.CanBuyBoost(ShopBoost.ExtraShift))
+                    Dollars("extra shift", () =>
+                    {
+                        if (session.BuyBoost(ShopBoost.ExtraShift))
+                            report.SpendGems("extra shift", config.ShopBoostGems);
+                    });
             }
         }
 

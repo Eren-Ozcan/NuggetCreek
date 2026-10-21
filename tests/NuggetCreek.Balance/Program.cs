@@ -7,7 +7,7 @@ using NuggetCreek.Core;
 namespace NuggetCreek.Balance
 {
     /// <summary>
-    /// Phase 2.8 balance check (design doc 19.4): plays 30 days with a few seeds and player
+    /// Phase 2.8 balance check (design doc 19.4): plays 35 days with a few seeds and player
     /// profiles and compares creek openings with the target curve (5.0.4, 6.2) and the Gem
     /// income with the budget (5.0.6).
     /// </summary>
@@ -19,7 +19,7 @@ namespace NuggetCreek.Balance
         {
             CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
             CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
-            int days = ArgInt(args, "--days", 30);
+            int days = ArgInt(args, "--days", 35);
             int seeds = ArgInt(args, "--seeds", 5);
             bool verbose = args.Contains("--verbose");
             // Prestige overrides for every mode: XP = floor((total / divisor) ^ exponent).
@@ -129,6 +129,7 @@ if (args.Contains("--offline"))
             {
                 runs.Add((new BotProfile { Name = "target player: watches ads" }, c => { }));
                 runs.Add((new BotProfile { Name = "no ads", WatchesAds = false }, c => { }));
+                runs.Add((new BotProfile { Name = "watches ads, keeps spare Gems", ShiftsSpareGems = false }, c => { }));
             }
 
             bool pass = true;
@@ -162,6 +163,12 @@ if (args.Contains("--offline"))
                 double target = targets[creek];
                 var reached = reports.Select(r => r.CreekDays[creek]).Where(d => !double.IsNaN(d)).ToList();
                 string name = GameCatalog.RegionNames[creek];
+                // The opening session's creeks are solved for a player who watches no ads (see
+                // Calibrator); later creeks for the target player, who watches ads and spends
+                // spare Gems on Extra Shift. Every other profile is only reported.
+                bool gated = target < Calibrator.FirstSessionEnd
+                    ? !profile.WatchesAds
+                    : profile.WatchesAds && profile.ShiftsSpareGems;
                 if (target > days)
                 {
                     Console.WriteLine($"{name,-14}{target,12:0.00}{"(after the run)",16}");
@@ -172,7 +179,7 @@ if (args.Contains("--offline"))
                     // A creek due in the run's last tenth may slip past the end in one run: the
                     // slowest seed is a day or two behind the mean, so that is spread, not pace.
                     bool nearEnd = target > days * 0.9 && reached.Count >= reports.Count - 1;
-                    bool held = profile.WatchesAds && !nearEnd;
+                    bool held = gated && !nearEnd;
                     pass &= !held;
                     string partial = reached.Count > 0 ? $"  mean of those {reached.Average():0.00}" : "";
                     Console.WriteLine($"{name,-14}{target,12:0.00}{$"{reached.Count}/{reports.Count} reached",16}{partial}{(held ? "  <-- outside" : "")}");
@@ -181,10 +188,7 @@ if (args.Contains("--offline"))
                 double mean = reached.Average();
                 double off = (mean - target) / target;
                 // The first creeks are minutes apart; judge them in minutes, not in percent.
-                bool ok = target < 0.1 ? Math.Abs(mean - target) * 1440 <= 5 : Math.Abs(off) <= Tolerance;
-                // Only the target player (watches ads) is held to the gate; the rest is reported.
-                if (!profile.WatchesAds && creek > 1)
-                    ok = true;
+                bool ok = !gated || (target < 0.1 ? Math.Abs(mean - target) * 1440 <= 5 : Math.Abs(off) <= Tolerance);
                 pass &= ok;
                 double multiplier = reports.Average(r => r.CreekMultipliers[creek]);
                 Console.WriteLine($"{name,-14}{target,12:0.00}{mean,16:0.00}{$"{reached.Min():0.00}..{reached.Max():0.00}",18}{off,10:+0%;-0%}{"x" + multiplier.ToString("0.0"),10}{(ok ? "" : "  <-- outside")}");

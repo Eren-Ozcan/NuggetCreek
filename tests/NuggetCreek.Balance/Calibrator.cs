@@ -78,7 +78,7 @@ namespace NuggetCreek.Balance
         }
 
         /// <summary>Creeks due before this day belong to the opening session (design doc 10).</summary>
-        const double FirstSessionEnd = 0.01;
+        public const double FirstSessionEnd = 0.01;
 
         /// <summary>The tables the scales give, derived the way the tuning tool derives them.</summary>
         public EconomyConfig Build(double[] scales)
