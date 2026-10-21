@@ -104,11 +104,11 @@ namespace NuggetCreek.Core.Tests
         }
 
         [TestCase(1, 775.0957499999998)]
-        [TestCase(2, 4149.321792394652)]
-        [TestCase(3, 514929.3445296002)]
-        [TestCase(5, 92477629.19268143)]
-        [TestCase(10, 174971071106980.9)]
-        [TestCase(19, 2.5724581206778955e+24)]
+        [TestCase(2, 5000.679442364629)]
+        [TestCase(3, 684821.7757180802)]
+        [TestCase(5, 124978531.30159052)]
+        [TestCase(10, 274958522446910.94)]
+        [TestCase(19, 3.093657352316299e+24)]
         public void SolvedRegionCost_MatchesPython(int region, double expected)
         {
             AssertClose(expected, pacing.SolveRegionCost(region));

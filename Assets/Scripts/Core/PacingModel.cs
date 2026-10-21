@@ -50,8 +50,8 @@ namespace NuggetCreek.Core
         /// </summary>
         public static readonly double[] BotCalibration =
         {
-            1, 1.825, 2.973, 4.51, 4.987, 4.564, 4.505, 2.75, 2.005, 1.962,
-            6.277, 6.309, 10.582, 8.392, 14.544, 6.786, 20.027, 6.042, 9.959, 11.352,
+            1, 1.825, 3.583, 5.998, 5.407, 6.168, 5.226, 4.165, 2.005, 4.688,
+            9.864, 6.382, 14.325, 8.213, 16.232, 10.848, 24.812, 9.947, 13.366, 13.652,
         };
 
         /// <summary>Last creek index the calibration solves; later creeks copy its scale.</summary>

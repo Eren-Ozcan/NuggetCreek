@@ -381,13 +381,13 @@ namespace NuggetCreek.Core
         // --- Progression tables (5.0.4, 6.1, 6.2), solved by tools/economy_tune.py ---
 
         /// <summary>Region unlock costs for the 20 launch creeks; index 0 is free.</summary>
-        public double[] RegionUnlockCosts = { 0, 780, 4.1e3, 510e3, 4.7e6, 92e6, 1.2e9, 17e9, 120e9, 5.6e12, 170e12, 3.6e15, 53e15, 780e15, 11e18, 88e18, 2e21, 9.8e21, 120e21, 2.6e24 };
+        public double[] RegionUnlockCosts = { 0, 780, 5e3, 680e3, 5.1e6, 120e6, 1.4e9, 27e9, 120e9, 13e12, 270e12, 3.7e15, 72e15, 770e15, 12e18, 140e18, 2.5e21, 16e21, 160e21, 3.1e24 };
 
         /// <summary>Sluice tier costs for the 10 launch tiers; index 0 is the starting sluice.</summary>
-        public double[] TierCosts = { 0, 1e3, 1.2e6, 300e6, 30e9, 42e12, 13e15, 2.8e18, 500e18, 30e21 };
+        public double[] TierCosts = { 0, 1.2e3, 1.3e6, 350e6, 30e9, 68e12, 18e15, 3e18, 620e18, 40e21 };
 
         /// <summary>Level 1 price of each tier's two upgrades (3% of the tier cost, floored at 2x the previous).</summary>
-        public double[] UpgradeBaseCosts = { 30, 60, 36e3, 9e6, 900e6, 1.3e12, 390e12, 84e15, 15e18, 900e18 };
+        public double[] UpgradeBaseCosts = { 30, 60, 39e3, 10e6, 900e6, 2e12, 540e12, 90e15, 19e18, 1.2e21 };
 
         /// <summary>Upgrade price growth per level. RC: upgrade_growth.</summary>
         [RemoteKey("upgrade_growth")]
