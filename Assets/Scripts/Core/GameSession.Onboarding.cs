@@ -97,6 +97,9 @@ namespace NuggetCreek.Core
                 Emit("tutorial_begin");
             Progress.PeteSeen |= 1 << (int)line;
             Emit("tutorial_step", ("step", (int)line), ("step_name", EventValues.Snake(line.ToString())));
+            // The launch gate (design doc 16.1): the tutorial ends with the first upgrade lesson.
+            if (line == PeteLine.UpgradesOpen)
+                Emit("tutorial_complete");
         }
 
         /// <summary>

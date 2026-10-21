@@ -146,6 +146,21 @@ namespace NuggetCreek.Core
         /// <summary>Bit per <see cref="Feature"/> whose feature_unlock event was sent.</summary>
         public int FeaturesAnnounced;
 
+        // --- Analytics bookkeeping (design doc 13.4.3) ---
+
+        /// <summary>Bit per creek whose wall_hit was sent in this claim.</summary>
+        public int WallsHit;
+
+        /// <summary>prestige_offer_shown was sent in this claim.</summary>
+        public bool ClaimOfferSent;
+
+        /// <summary><see cref="PlaySeconds"/> at the claim's start, the last tier_up and the last region_unlock.</summary>
+        public double ClaimStartPlaySeconds;
+
+        public double LastTierPlaySeconds;
+
+        public double LastRegionPlaySeconds;
+
         /// <summary>Cold starts so far; the session_n analytics parameter.</summary>
         public int Sessions;
 
@@ -376,6 +391,9 @@ namespace NuggetCreek.Core
             if (Transactions == null)
                 Transactions = new string[0];
             PlaySeconds = Math.Max(0, PlaySeconds);
+            ClaimStartPlaySeconds = Math.Max(0, Math.Min(ClaimStartPlaySeconds, PlaySeconds));
+            LastTierPlaySeconds = Math.Max(0, Math.Min(LastTierPlaySeconds, PlaySeconds));
+            LastRegionPlaySeconds = Math.Max(0, Math.Min(LastRegionPlaySeconds, PlaySeconds));
             SessionHourLog = SessionHourLog ?? new int[0];
             if (NotifSent == null || NotifSent.Length != NotificationKinds)
             {

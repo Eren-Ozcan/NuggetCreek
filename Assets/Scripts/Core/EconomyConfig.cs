@@ -257,6 +257,12 @@ namespace NuggetCreek.Core
 
         public double WallAwaySecondsPerDay = 10 * 3600;
 
+        /// <summary>
+        /// Analytics only (wall_hit, design doc 13.4.3): the next target is a wall once it is more
+        /// than this many hours of active play at the current income away.
+        /// </summary>
+        public double WallHitHours = 4;
+
         public int GuildMaxLevel = 100;
 
         /// <summary>Guild XP to go from level L to L+1: GuildXpBase + GuildXpPerLevel * L.</summary>

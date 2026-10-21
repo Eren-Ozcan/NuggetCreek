@@ -76,7 +76,8 @@ namespace NuggetCreek.Core
         public bool IsEquipped(int index) => Array.IndexOf(Progress.GearSlots, index) >= 0;
 
         /// <summary>Puts owned gear into the first free unlocked slot.</summary>
-        public bool Equip(int index)
+        /// <param name="action">gear_equip's action: "equip" by the player, "auto" when a new card is worn on arrival.</param>
+        public bool Equip(int index, string action = "equip")
         {
             if (!OwnsGear(index) || IsEquipped(index))
                 return false;
@@ -88,6 +89,7 @@ namespace NuggetCreek.Core
                     if (Progress.GearNotice == index)
                         Progress.GearNotice = -1;
                     RebuildStats();
+                    Emit("gear_equip", ("gear_id", GameCatalog.Gear[index].Id), ("action", action), ("replaced", ""));
                     return true;
                 }
             }
@@ -139,6 +141,8 @@ namespace NuggetCreek.Core
             int slot = GearSlotToReplace(index);
             if (slot < 0)
                 return false;
+            Emit("gear_equip", ("gear_id", GameCatalog.Gear[index].Id), ("action", "swap"),
+                ("replaced", GameCatalog.Gear[Progress.GearSlots[slot]].Id));
             Progress.GearSlots[slot] = index;
             if (Progress.GearNotice == index)
                 Progress.GearNotice = -1;
@@ -156,6 +160,7 @@ namespace NuggetCreek.Core
                 return false;
             Progress.GearSlots[slot] = -1;
             RebuildStats();
+            Emit("gear_equip", ("gear_id", GameCatalog.Gear[index].Id), ("action", "remove"), ("replaced", ""));
             return true;
         }
 
@@ -212,7 +217,7 @@ namespace NuggetCreek.Core
             if (level == 0)
             {
                 Progress.GearLevels[index] = 1;
-                if (!Equip(index))
+                if (!Equip(index, "auto"))
                 {
                     RebuildStats();
                     if (GearSlotToReplace(index) >= 0)

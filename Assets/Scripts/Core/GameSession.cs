@@ -380,14 +380,18 @@ namespace NuggetCreek.Core
             return next > upgrade.MaxLevel ? (BigNumber?)null : Economy.UpgradeCost(upgrade, next, Stats);
         }
 
-        public bool BuyUpgrade(int index)
+        /// <param name="quick">Bought with the quick buy button rather than from its row (upgrade_buy).</param>
+        public bool BuyUpgrade(int index, bool quick = false)
         {
-            if (!IsUpgradeUnlocked(index) || !TrySpend(UpgradeCost(index)))
+            BigNumber? cost = UpgradeCost(index);
+            if (!IsUpgradeUnlocked(index) || !TrySpend(cost))
                 return false;
             Progress.UpgradeLevels[index]++;
             RebuildStats();
             CountJob(DailyJobKind.UpgradesBought);
             Tally.Upgrades++;
+            Emit("upgrade_buy", ("upgrade_id", GameCatalog.Upgrades[index].Id), ("level", Progress.UpgradeLevels[index]),
+                ("cost_log10", EventValues.Log10(cost.Value)), ("quick", quick ? 1 : 0));
             return true;
         }
 
@@ -434,7 +438,7 @@ namespace NuggetCreek.Core
         public bool QuickBuy()
         {
             int index = QuickBuyUpgrade;
-            return index >= 0 && BuyUpgrade(index);
+            return index >= 0 && BuyUpgrade(index, true);
         }
 
         // --- Sluice tiers ---
@@ -463,7 +467,7 @@ namespace NuggetCreek.Core
             if (!IsNextTierUnlocked || !TrySpend(NextTierCost))
                 return false;
             Progress.TierIndex++;
-            Emit("tier_up", ("new_tier", Progress.TierIndex + 1));
+            Emit("tier_up", ("new_tier", Progress.TierIndex + 1), ("mins_since_prev", MinutesSince(ref Progress.LastTierPlaySeconds)));
             MarkNaturalBreak("tier_up");
             return true;
         }
@@ -492,7 +496,7 @@ namespace NuggetCreek.Core
             Progress.BestRegionsUnlocked = Math.Max(Progress.BestRegionsUnlocked, Progress.RegionsUnlocked);
             if (IsCandidateRegion(Progress.RegionIndex))
                 OfferCandidates();
-            Emit("region_unlock", ("region", Progress.RegionIndex + 1));
+            Emit("region_unlock", ("region", Progress.RegionIndex + 1), ("mins_since_prev", MinutesSince(ref Progress.LastRegionPlaySeconds)));
             MarkNaturalBreak("region_unlock");
             return true;
         }
@@ -553,6 +557,7 @@ namespace NuggetCreek.Core
             TickChest(deltaSeconds);
             TickRiver(deltaSeconds);
             CheckFeatureUnlocks();
+            TickAnalytics(deltaSeconds);
         }
 
         /// <summary>Dollars per second right now from swiping and the crew together.</summary>

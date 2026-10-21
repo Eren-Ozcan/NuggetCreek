@@ -39,7 +39,8 @@ namespace NuggetCreek.Core
             if (!CanRebirth)
                 return false;
             long xp = ClaimXp;
-            Emit("prestige", ("xp_gain", xp), ("region", Progress.RegionsUnlocked), ("play_mins", (long)(Progress.PlaySeconds / 60)));
+            Emit("prestige", ("xp_gain", xp), ("region", Progress.RegionsUnlocked),
+                ("run_mins", (long)((Progress.PlaySeconds - Progress.ClaimStartPlaySeconds) / 60)));
             Progress.ProspectingXp += xp;
             Progress.Rebirths++;
             Progress.Dollars = BigNumber.Zero;
@@ -51,6 +52,9 @@ namespace NuggetCreek.Core
             Progress.BossesMet = 0;
             Progress.CatchesTowardBoss = 0;
             Array.Clear(Progress.UpgradeLevels, 0, Progress.UpgradeLevels.Length);
+            Progress.WallsHit = 0;
+            Progress.ClaimOfferSent = false;
+            Progress.ClaimStartPlaySeconds = Progress.LastTierPlaySeconds = Progress.LastRegionPlaySeconds = Progress.PlaySeconds;
             RebuildStats();
             MarkNaturalBreak("prestige");
             return true;
