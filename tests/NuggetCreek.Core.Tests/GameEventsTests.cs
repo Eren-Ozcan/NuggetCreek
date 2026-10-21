@@ -36,7 +36,9 @@ namespace NuggetCreek.Core.Tests
                 Assert.That(name.Length, Is.LessThanOrEqualTo(40), name);
                 Assert.That(name.Any(char.IsDigit), Is.False, name);
                 Assert.That(name, Does.Match("^[a-z][a-z_]*$"));
-                Assert.That(parameters.Count + session.CommonParameters().Length, Is.LessThanOrEqualTo(25), name);
+                // The sink adds mins_since_install and secs_since_install; session_end gets two more in GameRoot.
+                int extra = 2 + (name == "session_end" ? 2 : 0);
+                Assert.That(parameters.Count + session.CommonParameters().Length + extra, Is.LessThanOrEqualTo(25), name);
             }
         }
 
@@ -163,7 +165,7 @@ namespace NuggetCreek.Core.Tests
             session.EarnGems(12);
             session.BeginSession();
             var common = session.CommonParameters().ToDictionary(p => p.Key, p => p.Value);
-            Assert.That(common.Keys, Is.EquivalentTo(new[] { "creek", "tier", "prestige_n", "crew_n", "amos_lvl", "guild_lvl", "gem_bal", "dollar_log10", "session_n" }));
+            Assert.That(common.Keys, Is.EquivalentTo(new[] { "creek", "tier", "prestige_n", "crew_n", "amos_lvl", "guild_lvl", "gem_bal", "dollar_log10", "session_n", "play_mins" }));
             Assert.That(common["creek"], Is.EqualTo(1));
             Assert.That(common["gem_bal"], Is.EqualTo(12));
             Assert.That(common["session_n"], Is.EqualTo(1));
@@ -190,6 +192,104 @@ namespace NuggetCreek.Core.Tests
             Assert.That(lode["trigger"], Is.EqualTo("gem"));
             Assert.That(lode["taps"], Is.EqualTo(1));
             Assert.That(events.Named("spend_virtual_currency").Single()["item_name"], Is.EqualTo("mother_lode_summon"));
+        }
+        [Test]
+        public void UpgradeBuyReportsLevelCostAndQuickBuy()
+        {
+            session.Earn(1e6);
+            BigNumber cost = session.UpgradeCost(0).Value;
+            Assert.That(session.BuyUpgrade(0), Is.True);
+            Assert.That(session.QuickBuy(), Is.True);
+            var buys = events.Named("upgrade_buy");
+            Assert.That(buys.Count, Is.EqualTo(2));
+            Assert.That(buys[0]["upgrade_id"], Is.EqualTo(GameCatalog.Upgrades[0].Id));
+            Assert.That(buys[0]["level"], Is.EqualTo(1));
+            Assert.That(buys[0]["cost_log10"], Is.EqualTo(EventValues.Log10(cost)));
+            Assert.That(buys[0]["quick"], Is.EqualTo(0));
+            Assert.That(buys[1]["quick"], Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TutorialCompletesWithTheFirstUpgradeLesson()
+        {
+            session.MarkSeen(PeteLine.Welcome);
+            session.MarkSeen(PeteLine.FirstDust);
+            Assert.That(events.Named("tutorial_complete"), Is.Empty);
+            session.MarkSeen(PeteLine.UpgradesOpen);
+            session.MarkSeen(PeteLine.UpgradesOpen);
+            session.MarkSeen(PeteLine.AmosForHire);
+            Assert.That(events.Named("tutorial_complete").Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void TierAndCreekReportPlayMinutesSinceThePreviousOne()
+        {
+            session.Earn(1e12);
+            session.TickPlay(600);
+            session.UnlockNextRegion();
+            session.TickPlay(300);
+            session.UnlockNextRegion();
+            Assert.That(events.Named("region_unlock").Select(e => e["mins_since_prev"]), Is.EqualTo(new object[] { 10L, 5L }));
+            session.TickPlay(120);
+            session.BuyNextTier();
+            Assert.That(events.Named("tier_up").Single()["mins_since_prev"], Is.EqualTo(17L));
+        }
+
+        [Test]
+        public void WallHitIsSentOncePerCreekAClaim()
+        {
+            session = new GameSession(new Economy(new EconomyConfig { WallHitHours = 0.0001 }), new PlayerProgress(), new Random(7));
+            session.Events = events;
+            session.TickPlay(6);
+            session.TickPlay(6);
+            var walls = events.Named("wall_hit");
+            Assert.That(walls.Count, Is.EqualTo(1));
+            Assert.That(walls[0]["target"], Is.EqualTo("creek_2"));
+            Assert.That((double)walls[0]["eta_h"], Is.GreaterThan(0));
+
+            session.Earn(session.NextRegionCost.Value);
+            session.UnlockNextRegion();
+            session.TickPlay(6);
+            Assert.That(events.Named("wall_hit").Select(e => e["target"]), Is.EqualTo(new[] { "creek_2", "creek_3" }));
+        }
+
+        [Test]
+        public void WallHitWaitsForASlowCreek()
+        {
+            session.TickPlay(6);
+            Assert.That(events.Named("wall_hit"), Is.Empty);
+        }
+
+        [Test]
+        public void PrestigeOfferIsSentOnceAClaimAndPrestigeCarriesTheRunLength()
+        {
+            var config = new EconomyConfig { RebirthSuggestMinXp = 0, RebirthSuggestGain = 0, RebirthWallHours = -1, RebirthMinXp = 0 };
+            session = new GameSession(new Economy(config), new PlayerProgress(), new Random(7));
+            session.Events = events;
+            session.TickPlay(600);
+            session.TickPlay(6);
+            var offer = events.Named("prestige_offer_shown").Single();
+            Assert.That(offer["run_mins"], Is.EqualTo(10L));
+
+            session.Earn(1e6);
+            Assert.That(session.Rebirth(), Is.True);
+            Assert.That(events.Named("prestige").Single()["run_mins"], Is.EqualTo(10L));
+            session.TickPlay(6);
+            Assert.That(events.Named("prestige_offer_shown").Count, Is.EqualTo(2));
+            Assert.That(events.Named("prestige_offer_shown")[1]["run_mins"], Is.EqualTo(0L));
+        }
+
+        [Test]
+        public void GearEquipSwapAndRemoveAreReported()
+        {
+            session.Progress.ChestsOpened = 1;
+            session.Progress.GearLevels[0] = 1;
+            session.Progress.GearLevels[1] = 1;
+            Assert.That(session.Equip(0), Is.True);
+            Assert.That(session.Unequip(0), Is.True);
+            var gear = events.Named("gear_equip");
+            Assert.That(gear.Select(e => e["action"]), Is.EqualTo(new[] { "equip", "remove" }));
+            Assert.That(gear[0]["gear_id"], Is.EqualTo(GameCatalog.Gear[0].Id));
         }
     }
 }
