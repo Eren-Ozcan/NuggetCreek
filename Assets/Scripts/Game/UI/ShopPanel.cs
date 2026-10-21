@@ -214,14 +214,16 @@ namespace NuggetCreek.Game.UI
                 row.Title.SetText(name);
                 if (boost == ShopBoost.ExtraShift)
                     row.Detail.SetText(session.BoostLocked(boost) ? "Skip 2 hours of crew work. Needs Amos."
-                        : $"Skip 2 hours: {NumberFormat.Dollars(session.ExtraShiftPayout)} now");
+                        : session.BoostSoldOutToday(boost) ? "Amos's crew is resting. Back tomorrow."
+                        : $"Skip 2 hours: {NumberFormat.Dollars(session.ExtraShiftPayout)} now  -  {session.ExtraShiftsLeftToday} left today");
                 else if (boost == ShopBoost.GoldWash && session.Progress.GoldWashSecondsLeft > 0)
                     row.Detail.SetText($"{detail}  -  running {CandidateModal.Clock(session.Progress.GoldWashSecondsLeft)}");
                 else
                     row.Detail.SetText(detail);
                 double cooldown = session.BoostCooldown(boost);
-                string label = cooldown > 0 ? "OUT OF STOCK " + CandidateModal.Clock(cooldown) : session.BoostGems.ToString();
-                SetButton(row, label, session.CanBuyBoost(boost), price: cooldown <= 0);
+                bool soldOut = session.BoostSoldOutToday(boost);
+                string label = soldOut ? "SOLD OUT" : cooldown > 0 ? "OUT OF STOCK " + CandidateModal.Clock(cooldown) : session.BoostGems.ToString();
+                SetButton(row, label, session.CanBuyBoost(boost), price: !soldOut && cooldown <= 0);
             };
         }
 
