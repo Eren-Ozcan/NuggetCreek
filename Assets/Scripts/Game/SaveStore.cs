@@ -51,6 +51,7 @@ namespace NuggetCreek.Game
             public double crateSecondsLeft = -1;
             public double pouchSecondsLeft = -1;
             public int pouchesToday;
+            public int extraShiftsToday;
             public int[] perkRanks;
             public int guildLevel;
             public long guildXp;
@@ -204,6 +205,7 @@ namespace NuggetCreek.Game
                 CrateSecondsLeft = data.crateSecondsLeft,
                 PouchSecondsLeft = data.pouchSecondsLeft,
                 PouchesToday = data.pouchesToday,
+                ExtraShiftsToday = data.extraShiftsToday,
                 PerkRanks = data.perkRanks,
                 GuildLevel = data.guildLevel,
                 GuildXp = data.guildXp,
@@ -319,6 +321,7 @@ namespace NuggetCreek.Game
                 crateSecondsLeft = progress.CrateSecondsLeft,
                 pouchSecondsLeft = progress.PouchSecondsLeft,
                 pouchesToday = progress.PouchesToday,
+                extraShiftsToday = progress.ExtraShiftsToday,
                 perkRanks = progress.PerkRanks,
                 guildLevel = progress.GuildLevel,
                 guildXp = progress.GuildXp,
