@@ -4,8 +4,9 @@ Draft for the Play Console app (`com.yilkgames.nuggetcreek`). Graphics (icon, fe
 graphic, screenshots) are not in this repo: `docs/store-assets-originals/` locally and the
 private pictures repo.
 
-Status (2026-09-28): the Play Console app does not exist yet. Everything below is ready to
-paste once it does.
+Status (2026-11-21): the Play Console app exists (app id 4975582971534434156, developer
+"Yilk Games"; created as Game, free, en-US, package `com.yilkgames.nuggetcreek` bound at
+creation). No form below has been filled or saved yet; nothing uploaded.
 
 ## Main store listing (en-US, default language)
 
@@ -168,7 +169,8 @@ Notes for the form:
 
 ## Before Faz 5 (closed test)
 
-- [ ] Play Console app created, package `com.yilkgames.nuggetcreek`, "Game", free, "Ads: yes"
+- [x] Play Console app created (2026-11-21), package `com.yilkgames.nuggetcreek`, "Game", free
+- [ ] "Ads: yes" declaration
 - [ ] Main store listing pasted from above, graphics uploaded from the pictures repo
       (512 icon, 1024x500 feature graphic, at least 4 phone screenshots with the final art)
 - [ ] App content: every row of the table above, content rating certificate received

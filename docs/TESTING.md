@@ -5,13 +5,19 @@ before every Play upload.
 
 | Layer | Where | Count | Time | Run |
 |---|---|---:|---:|---|
-| Core unit tests | `tests/NuggetCreek.Core.Tests` | 439 | < 1 s | `dotnet test tests/NuggetCreek.Core.Tests` |
-| PlayMode tests | `Assets/Tests/PlayMode` | 28 | ~3 min | `Unity.exe -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults <file>` (editor closed) |
+| Core unit tests | `tests/NuggetCreek.Core.Tests` | 490 | < 1 s | `dotnet test tests/NuggetCreek.Core.Tests` |
+| PlayMode tests | `Assets/Tests/PlayMode` | 40 | ~3 min | `Unity.exe -batchmode -projectPath . -runTests -testPlatform PlayMode -testResults <file>` (editor closed) |
 | Balance bot | `tests/NuggetCreek.Balance` | 5 runs x 35 game days | ~25 s | `dotnet run --project tests/NuggetCreek.Balance` |
 | Device pass | `scripts/android-device-tests.sh` | 8 steps | ~8 min | build a dev or measure APK, connect a phone, run the script |
 
 `scripts/android-measure.sh` stays the performance check (APK size, PSS and FPS after two
 minutes of taps).
+
+`scripts/android-events.sh` records a human playtest: a development build prints every
+analytics event to the device log (`[NC-Event] name key=value ...`), the script saves them
+to `Builds/playtest-<time>.log` until Ctrl+C and prints the count per event, the time spent on
+each screen and the progress timeline. It also turns on Firebase DebugView for the game while
+it runs. `--summary <log>` prints the summary of an older log again.
 
 ## Core unit tests
 

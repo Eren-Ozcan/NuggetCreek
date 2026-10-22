@@ -34,6 +34,8 @@ Android first (`com.yilkgames.nuggetcreek`), iOS second. The game itself is Engl
   `TutorialTests` press each of Old Pete's lessons through with real buttons.
 - `scripts/android-device-tests.sh` — device pass on a connected phone (starts, background kill,
   no network, font scale, monkey, memory); backs up and restores the phone's save.
+- `scripts/android-events.sh` — playtest event log: records the analytics events a dev build prints
+  (`[NC-Event]`, `Game/AnalyticsSink.cs`) and summarises screens, time and progress; turns on DebugView.
   What each layer covers and what it does not: `docs/TESTING.md`.
 
 ## Android builds
@@ -87,7 +89,9 @@ in the `DredgeView` table once he is hired; pick a clear spot the crane does not
 `scripts/fetch-art.sh`, which copies them from `C:\Projects\pictures\nugget-creek\game-art\`
 (private pictures repo). Without it the game runs with the greybox shapes. The source sheets and
 the cutter (`tools/cut_sprites.py`, git-excluded) are backed up in `game-art/source/`; after
-re-cutting, copy `Assets/Resources` back there, then commit and push the pictures repo.
+re-cutting (any cutter), run `python tools/defringe.py Assets/Resources/Sprites` once to remove
+the pale paper halo on the cut edges, then copy `Assets/Resources` back there, then commit and
+push the pictures repo.
 The painted map (`Sprites/Map/`: four stacked panels plus `markers.json`, one marker per creek)
 comes from `tools/build_map.py`, which evens out the panel seams; without it `MapPanel` falls
 back to a plain list.
