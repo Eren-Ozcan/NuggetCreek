@@ -18,6 +18,7 @@ namespace NuggetCreek.Game.UI
             public Text BuyLabel;
             public IconBesideText PriceIcon;
             public Image Picture;
+            public BuyPop Pop;
             public Action Refresh;
         }
 
@@ -151,10 +152,10 @@ namespace NuggetCreek.Game.UI
 
         void AddTierRow()
         {
-            Row row = NewRow("Tier", Art.Sluice(session.Progress.TierIndex), () =>
+            Row row = NewRow("Tier", Art.Sluice(session.Progress.TierIndex), self =>
             {
                 if (session.BuyNextTier())
-                    Purchased?.Invoke();
+                    Bought(self, $"Tier {session.Progress.TierIndex + 1}");
             });
             row.Refresh = () =>
             {
@@ -184,10 +185,10 @@ namespace NuggetCreek.Game.UI
         void AddUpgradeRow(int index)
         {
             UpgradeDefinition upgrade = GameCatalog.Upgrades[index];
-            Row row = NewRow(upgrade.Id, Art.Upgrade(upgrade.Id), () =>
+            Row row = NewRow(upgrade.Id, Art.Upgrade(upgrade.Id), self =>
             {
                 if (session.BuyUpgrade(index))
-                    Purchased?.Invoke();
+                    Bought(self, $"Lv {session.UpgradeLevel(index)}");
             });
             upgradeRows[index] = row;
             row.Refresh = () =>
@@ -212,10 +213,10 @@ namespace NuggetCreek.Game.UI
 
         Row AddAmosRow()
         {
-            Row row = NewRow("Amos", Art.Portrait("amos"), () =>
+            Row row = NewRow("Amos", Art.Portrait("amos"), self =>
             {
                 if (session.BuyAmosLevel())
-                    Purchased?.Invoke();
+                    Bought(self, session.Progress.AmosLevel == 1 ? "Hired!" : $"Lv {session.Progress.AmosLevel}");
             });
             row.Refresh = () =>
             {
@@ -253,10 +254,10 @@ namespace NuggetCreek.Game.UI
         void AddCrewRow(int index)
         {
             CrewDefinition crew = GameCatalog.Crew[index];
-            Row row = NewRow(crew.Id, Art.Portrait(crew.Id), () =>
+            Row row = NewRow(crew.Id, Art.Portrait(crew.Id), self =>
             {
                 if (session.LevelUpCrew(index))
-                    Purchased?.Invoke();
+                    Bought(self, $"Lv {session.CrewLevel(index)}", gems: true);
             }, gems: true);
             row.Buy.GetComponent<Image>().color = Palette.GemButton;
             row.Refresh = () =>
@@ -273,7 +274,15 @@ namespace NuggetCreek.Game.UI
             };
         }
 
-        Row NewRow(string name, Sprite picture, Action onBuy, bool gems = false)
+        void Bought(Row row, string text, bool gems = false)
+        {
+            Purchased?.Invoke();
+            Haptics.Tap();
+            row.Pop.Play(text, gems ? Palette.Gem : Palette.TextLight);
+        }
+
+        /// <summary><paramref name="onBuy"/> gets the row it belongs to.</summary>
+        Row NewRow(string name, Sprite picture, Action<Row> onBuy, bool gems = false)
         {
             const float height = 170;
             Image background = Ui.Panel(name, list, Palette.Row);
@@ -286,8 +295,9 @@ namespace NuggetCreek.Game.UI
             row.Detail = Ui.Label("Detail", row.Root, "", 32, TextAnchor.LowerLeft, Palette.TextMuted);
             row.Detail.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(inset, 22), new Vector2(-330, -80));
 
-            row.Buy = Ui.Button("Buy", row.Root, "", Palette.Button, onBuy, out row.BuyLabel, 36);
+            row.Buy = Ui.Button("Buy", row.Root, "", Palette.Button, () => onBuy(row), out row.BuyLabel, 36);
             row.Buy.AsRect().Place(new Vector2(1, 0), Vector2.one, new Vector2(-300, 22), new Vector2(-24, -22));
+            row.Pop = BuyPop.Attach(row.Buy.AsRect(), row.Root, row.Root, row.Picture != null ? row.Picture.rectTransform : null);
             row.PriceIcon = gems ? Ui.PriceIcon(row.BuyLabel, Art.Gem, Palette.Gem) : Ui.PriceIcon(row.BuyLabel, Art.Dollar, Palette.Gold);
 
             rows.Add(row);
