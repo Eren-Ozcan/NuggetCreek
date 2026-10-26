@@ -4,9 +4,16 @@ Draft for the Play Console app (`com.yilkgames.nuggetcreek`). Graphics (icon, fe
 graphic, screenshots) are not in this repo: `docs/store-assets-originals/` locally and the
 private pictures repo.
 
-Status (2026-11-21): the Play Console app exists (app id 4975582971534434156, developer
+Status (2026-11-22): the Play Console app exists (app id 4975582971534434156, developer
 "Yilk Games"; created as Game, free, en-US, package `com.yilkgames.nuggetcreek` bound at
-creation). No form below has been filled or saved yet; nothing uploaded.
+creation). Saved: privacy policy, app access, ads, target audience (13-15, 16-17, 18+), government,
+financial, health, advertising ID (analytics, advertising, fraud prevention), Data safety as drafted
+below, trader status (yes, Terms URL `https://yilkgames.com/privacy-policy/#terms`), main store
+listing text and icon (draft), store settings (Game > Simulation; tags Incremental, Casual,
+Business & Tycoons; contact email and website). Content rating submitted 2026-11-22 (owner accepted the IARC terms and the loot-box ratings):
+ESRB Everyone, PEGI 3, IARC 3+, but USK 12, Australia Adult and Brazil 18+ because of paid random
+items. Open: feature graphic and phone screenshots. Saved changes wait on the Publishing overview;
+nothing was sent for review.
 
 ## Main store listing (en-US, default language)
 
@@ -73,8 +80,8 @@ in the game that reviewers install.
 no-real-money line stays; nothing addressed to children ("kids", "for children", cartoon-age
 wording), so the game stays outside the Families programme; no other game or company names.
 
-**Category and tags:** Games > Simulation (idle games sit there). Tags: Idle, Tycoon, Casual,
-Offline, Single player. Check the offered tag list when filling it in.
+**Category and tags:** Games > Simulation (idle games sit there). Tags: the Turkish console offers no
+Idle/Tycoon/Offline tags; saved: Incremental (Artımlı), Casual (Gündelik), Business & Tycoons.
 
 **Contact details:** email `yilkgamesstudio@gmail.com`, website `https://yilkgames.com`.
 **Privacy Policy URL:** `https://yilkgames.com/privacy-policy/`.
@@ -120,7 +127,8 @@ Category: **Game**.
 | Purchases include random items | **Yes** | Offers grant random crew members and gear cards; gear chests have random contents |
 | Unrestricted internet access (web browser) | No | Only links to our privacy pages |
 
-Expected result: ESRB Everyone, PEGI 3, USK 0, with the notice **"In-Game Purchases (Includes
+Expected result: ESRB Everyone, PEGI 3 (actual 2026-11-22: also USK 12, Australia Adult, Brazil 18+,
+all from the random-items answer; removing paid random items and re-rating would lower them), with the notice **"In-Game Purchases (Includes
 Random Items)"**. If a rating comes back higher, check the answer that caused it before accepting.
 
 ## Data safety (draft)
@@ -170,11 +178,11 @@ Notes for the form:
 ## Before Faz 5 (closed test)
 
 - [x] Play Console app created (2026-11-21), package `com.yilkgames.nuggetcreek`, "Game", free
-- [ ] "Ads: yes" declaration
+- [x] "Ads: yes" declaration
 - [ ] Main store listing pasted from above, graphics uploaded from the pictures repo
       (512 icon, 1024x500 feature graphic, at least 4 phone screenshots with the final art)
 - [ ] App content: every row of the table above, content rating certificate received
-- [ ] Data safety submitted
+- [x] Data safety saved (2026-11-22; goes to review with the first release)
 - [ ] AdMob app linked to the store listing (removes "Review required")
 - [ ] RevenueCat key and Play products, then the IAP test with a licence tester
 - [ ] Play Games project and cloud save test (`docs/CLOUD_SAVE.md`)
