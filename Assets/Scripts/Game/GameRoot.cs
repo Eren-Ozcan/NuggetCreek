@@ -38,6 +38,7 @@ namespace NuggetCreek.Game
         PeteTutorial tutorial;
         Button upgradesButton;
         Button quickBuyButton;
+        BuyPop quickBuyPop;
         Button mapButton;
         Button shopButton;
         Button dailyButton;
@@ -926,6 +927,7 @@ namespace NuggetCreek.Game
             quickBuyButton = Ui.Button("QuickBuy", card, "", Palette.ButtonAlt, QuickBuy, out quickBuyLabel, 30);
             quickBuyButton.AsRect().Place(Vector2.zero, new Vector2(0.5f, 1), new Vector2(12, 12), new Vector2(-4, -12));
             quickBuyButton.gameObject.AddComponent<HoldRepeat>().Repeat = QuickBuy;
+            quickBuyPop = BuyPop.Attach(quickBuyButton.AsRect(), (RectTransform)root, card);
             quickBuyIcon = Ui.Image("UpgradeIcon", quickBuyButton.transform, Color.white);
             quickBuyIcon.raycastTarget = false;
             quickBuyIcon.preserveAspect = true;
@@ -1114,9 +1116,12 @@ namespace NuggetCreek.Game
 
         void QuickBuy()
         {
+            int index = session.QuickBuyUpgrade;
             if (session.QuickBuy())
             {
                 Sound.Play(Sfx.Upgrade);
+                Haptics.Tap();
+                quickBuyPop.Play(index >= 0 ? $"Lv {session.UpgradeLevel(index)}" : null, Palette.TextLight, 0.35f);
                 RefreshHud();
             }
         }
