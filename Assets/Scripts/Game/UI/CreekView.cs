@@ -342,7 +342,8 @@ namespace NuggetCreek.Game.UI
             // Rich and Giant Nuggets glow behind the drawing; without art the circle is the target.
             bool glow = sprite == null || kind == CollectibleKind.RichNugget || kind == CollectibleKind.GiantNugget;
             Color bodyColor = glow ? GlowOf(kind, sprite != null) : Color.clear;
-            Image root = Ui.Image(kind.ToString(), goldLayer, bodyColor * Palette.Underwater, Ui.Circle);
+            // Gold reads as gold: no underwater tint, which turned it olive on the water.
+            Image root = Ui.Image(kind.ToString(), goldLayer, bodyColor, Ui.Circle);
             root.raycastTarget = false;
             root.rectTransform.Box(Vector2.zero, new Vector2(size, size), start);
             root.rectTransform.pivot = new Vector2(0.5f, 0.5f);
@@ -351,7 +352,7 @@ namespace NuggetCreek.Game.UI
             Image art = null;
             if (sprite != null)
             {
-                art = Ui.Image("Art", root.rectTransform, Palette.Underwater, sprite);
+                art = Ui.Image("Art", root.rectTransform, Color.white, sprite);
                 art.raycastTarget = false;
                 art.preserveAspect = true;
                 art.rectTransform.Fill(glow ? size * 0.12f : 0);
@@ -739,7 +740,7 @@ namespace NuggetCreek.Game.UI
         static Text Legible(Text label)
         {
             var edge = label.gameObject.AddComponent<Outline>();
-            edge.effectColor = new Color(0, 0, 0, 0.75f);
+            edge.effectColor = Palette.Ink(0.75f);
             edge.effectDistance = new Vector2(3, -3);
             return label;
         }
