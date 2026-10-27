@@ -39,6 +39,22 @@ namespace NuggetCreek.Game.UI
         public static readonly Color Row = new Color32(0xE8, 0xD6, 0xAF, 0xFF);
         /// <summary>A row the panel points the player to.</summary>
         public static readonly Color Highlight = new Color32(0xF5, 0xC8, 0x62, 0xFF);
+        /// <summary>Behind the Mother Lode: near-black earth, the boulder and the hits read on it.</summary>
+        public static readonly Color Backdrop = new Color(0.05f, 0.04f, 0.03f, 0.88f);
+        /// <summary>Tint that turns a nugget picture into a shadow of itself.</summary>
+        public static readonly Color Silhouette = new Color(0.06f, 0.07f, 0.06f, 0.9f);
+        /// <summary>Tint for the painting of a creek not reached yet.</summary>
+        public static readonly Color Locked = new Color(0.3f, 0.3f, 0.3f, 1);
+        /// <summary>Black at the given strength: text outlines and drop shadows.</summary>
+        public static Color Ink(float alpha) => new Color(0, 0, 0, alpha);
+        /// <summary>Deep-water dark at the given strength: shadows under labels on the river.</summary>
+        public static Color RiverShade(float alpha) => new Color(0, 0.08f, 0.08f, alpha);
+        /// <summary>Body of a popup card: dark wood, so the card belongs to the river scene.</summary>
+        public static readonly Color Card = new Color32(0x7A, 0x4A, 0x2E, 0xFF);
+        /// <summary>Second text colour on a wood card, under the light body text.</summary>
+        public static readonly Color TextSoft = new Color32(0xD3, 0xBE, 0x9A, 0xFF);
+        /// <summary>Sunken dark area on a wood card: behind a big number, a bar track.</summary>
+        public static readonly Color Well = new Color(0.12f, 0.07f, 0.04f, 0.45f);
         public static readonly Color Dim = new Color(0.12f, 0.07f, 0.04f, 0.72f);
         /// <summary>The tutorial's shade around what Pete points at; lighter than a modal's dim.</summary>
         public static readonly Color Veil = new Color(0.12f, 0.07f, 0.04f, 0.6f);
@@ -217,6 +233,18 @@ namespace NuggetCreek.Game.UI
             mark.resizeTextForBestFit = false;
             dot.gameObject.SetActive(false);
             return dot;
+        }
+
+        /// <summary>
+        /// Title of a full-screen panel on a wood band across the top, the same wood as the popup
+        /// cards; the list below stays on the light panel colour for long reading.
+        /// </summary>
+        public static Text PanelTitle(RectTransform panel, string text, int size)
+        {
+            Image band = Image("Header", panel, Palette.Card);
+            band.raycastTarget = false;
+            band.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -160), Vector2.zero);
+            return Title("Title", panel, text, size, Palette.TextLight);
         }
 
         /// <summary>Close button on the top right corner of a full-screen panel.</summary>
