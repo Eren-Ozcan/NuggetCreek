@@ -70,10 +70,10 @@ namespace NuggetCreek.Game.UI
             tile.Caption.resizeTextMaxSize = Mathf.RoundToInt(tileSize * 0.2f);
             tile.Caption.verticalOverflow = VerticalWrapMode.Truncate;
             var outline = tile.Caption.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0, 0, 0, 0.45f);
+            outline.effectColor = Palette.Ink(0.45f);
             outline.effectDistance = new Vector2(2, -2);
             var shadow = tile.Button.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0, 0.08f, 0.08f, 0.35f);
+            shadow.effectColor = Palette.RiverShade(0.35f);
             shadow.effectDistance = new Vector2(0, -8);
 
             tile.More = Ui.Label("More", tile.Button.transform, "", 30, TextAnchor.MiddleCenter, Palette.TextLight, FontStyle.Bold);

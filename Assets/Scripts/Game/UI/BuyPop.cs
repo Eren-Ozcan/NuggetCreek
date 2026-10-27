@@ -109,7 +109,7 @@ namespace NuggetCreek.Game.UI
             label.horizontalOverflow = HorizontalWrapMode.Overflow;
             label.rectTransform.Box(new Vector2(0.5f, 0.5f), new Vector2(260, 60));
             var outline = label.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0, 0, 0, 0.55f);
+            outline.effectColor = Palette.Ink(0.55f);
             outline.effectDistance = new Vector2(2, -2);
             label.enabled = false;
         }

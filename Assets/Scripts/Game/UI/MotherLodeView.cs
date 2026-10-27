@@ -51,7 +51,7 @@ namespace NuggetCreek.Game.UI
         public MotherLodeView(GameSession session, Transform canvas, RectTransform area, float topInset = 0, float sideInset = 0)
         {
             this.session = session;
-            root = Ui.Image("MotherLode", canvas, new Color(0.05f, 0.04f, 0.03f, 0.88f)).rectTransform;
+            root = Ui.Image("MotherLode", canvas, Palette.Backdrop).rectTransform;
             root.Place(area.anchorMin, area.anchorMax, area.offsetMin, area.offsetMax);
             // The boulder starts and ends past the corners; it must not spill over the bars.
             root.gameObject.AddComponent<RectMask2D>();
@@ -79,10 +79,10 @@ namespace NuggetCreek.Game.UI
             combo.rectTransform.Fill();
             // The combo sits on the rock art; an outline keeps it readable.
             var outline = combo.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0, 0, 0, 0.85f);
+            outline.effectColor = Palette.Ink(0.85f);
             outline.effectDistance = new Vector2(4, -4);
 
-            hits = Ui.Label("Hits", root, "", 40, TextAnchor.MiddleCenter, new Color32(0xE0, 0xCF, 0xB0, 0xFF), FontStyle.Bold);
+            hits = Ui.Label("Hits", root, "", 40, TextAnchor.MiddleCenter, Palette.TextLight, FontStyle.Bold);
             hits.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -290), new Vector2(0, -210));
             prompt = Ui.Label("Prompt", root, "Swipe back and forth across the boulder!", 40, TextAnchor.MiddleCenter, Palette.TextLight);
             prompt.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(40, -380), new Vector2(-40, -300));
