@@ -13,8 +13,6 @@ namespace NuggetCreek.Game.UI
     /// </summary>
     public sealed class CollectionPanel
     {
-        /// <summary>Tint that turns a nugget picture into a shadow of itself.</summary>
-        static readonly Color Silhouette = new Color(0.06f, 0.07f, 0.06f, 0.9f);
 
         sealed class Card
         {
@@ -52,7 +50,7 @@ namespace NuggetCreek.Game.UI
             this.session = session;
             root = Ui.Image("Collection", canvas, Palette.Panel).rectTransform.Fill();
 
-            Text title = Ui.Title("Title", root, "NUGGETS", 56);
+            Text title = Ui.PanelTitle(root, "NUGGETS", 56);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -150), Vector2.zero);
             CloseButton = Ui.CloseButton(root, Close);
 
@@ -105,7 +103,7 @@ namespace NuggetCreek.Game.UI
                 int catches = session.NuggetCatches(card.Index);
                 if (catches == 0)
                 {
-                    card.Swatch.color = card.HasArt ? Silhouette : Palette.Row * 1.4f;
+                    card.Swatch.color = card.HasArt ? Palette.Silhouette : Palette.Row * 1.4f;
                     card.Title.SetText("???");
                     card.Stars.SetActive(false);
                     card.Detail.SetText(boss ? $"Boss  -  beat the boss at {GameCatalog.RegionNames[nugget.RegionIndex]}" : $"{kind}  -  not found yet");

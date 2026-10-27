@@ -62,7 +62,7 @@ namespace NuggetCreek.Game.UI
             this.store = store;
             root = Ui.Image("Shop", canvas, Palette.Panel).rectTransform.Fill();
 
-            Text title = Ui.Title("Title", root, "SHOP", 56);
+            Text title = Ui.PanelTitle(root, "SHOP", 56);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -150), Vector2.zero);
             Ui.CloseButton(root, Close);
 

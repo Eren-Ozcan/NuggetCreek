@@ -76,7 +76,7 @@ namespace NuggetCreek.Game.UI
             this.ads = ads;
             root = Ui.Image("Guild", canvas, Palette.Panel).rectTransform.Fill();
 
-            Text title = Ui.Title("Title", root, "PROSPECTORS' GUILD", 52);
+            Text title = Ui.PanelTitle(root, "PROSPECTORS' GUILD", 52);
             // Clear of the close button on narrow phones.
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(150, -150), new Vector2(-150, 0));
             title.resizeTextForBestFit = true;
@@ -125,18 +125,18 @@ namespace NuggetCreek.Game.UI
 
             // The claim card, over the whole panel.
             confirm = Ui.Image("ClaimConfirm", root, Palette.Dim).rectTransform.Fill();
-            confirmCard = Ui.Panel("Card", confirm, Palette.Panel).rectTransform.Box(new Vector2(0.5f, 0.5f), new Vector2(920, 980));
-            Text heading = Ui.Title("Title", confirmCard, "STAKE A NEW CLAIM?", 50);
+            confirmCard = Ui.Panel("Card", confirm, Palette.Card).rectTransform.Box(new Vector2(0.5f, 0.5f), new Vector2(920, 980));
+            Text heading = Ui.Title("Title", confirmCard, "STAKE A NEW CLAIM?", 50, Palette.TextLight);
             heading.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -140), new Vector2(-40, -40));
             heading.resizeTextForBestFit = true;
             heading.resizeTextMinSize = 32;
             heading.resizeTextMaxSize = 50;
-            confirmIncome = Ui.Label("Income", confirmCard, "", 52, TextAnchor.MiddleCenter, Palette.GoldText, FontStyle.Bold);
+            confirmIncome = Ui.Label("Income", confirmCard, "", 52, TextAnchor.MiddleCenter, Palette.Gold, FontStyle.Bold);
             confirmIncome.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -260), new Vector2(-40, -150));
-            confirmXp = Ui.Label("Xp", confirmCard, "", 32, TextAnchor.MiddleCenter, Palette.TextMuted);
+            confirmXp = Ui.Label("Xp", confirmCard, "", 32, TextAnchor.MiddleCenter, Palette.TextSoft);
             confirmXp.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -320), new Vector2(-40, -260));
-            ClaimList(confirmCard, "COMES ALONG", "Gems, crew and Amos, gear, Nuggets and their stars, the Guild and its perks", -350, Palette.Text);
-            ClaimList(confirmCard, "STARTS OVER", "Dollars, creeks (back to Nugget Creek), sluice tier and upgrades", -570, Palette.Text);
+            ClaimList(confirmCard, "COMES ALONG", "Gems, crew and Amos, gear, Nuggets and their stars, the Guild and its perks", -350, Palette.TextLight);
+            ClaimList(confirmCard, "STARTS OVER", "Dollars, creeks (back to Nugget Creek), sluice tier and upgrades", -570, Palette.TextLight);
             ConfirmButton = Ui.Button("ClaimConfirmYes", confirmCard, "Stake claim", Palette.Button, StakeClaim, out _, 42);
             ConfirmButton.AsRect().Place(new Vector2(0.5f, 0), new Vector2(1, 0), new Vector2(10, 40), new Vector2(-40, 40 + Ui.TapHeight));
             Button notYet = Ui.Button("ClaimConfirmNo", confirmCard, "Not yet", Palette.ButtonAlt, CloseConfirm, out _, 40);
@@ -148,7 +148,7 @@ namespace NuggetCreek.Game.UI
 
         static void ClaimList(RectTransform card, string title, string items, float top, Color color)
         {
-            Text heading = Ui.Label(title, card, title, 34, TextAnchor.LowerLeft, Palette.TextMuted, FontStyle.Bold);
+            Text heading = Ui.Label(title, card, title, 34, TextAnchor.LowerLeft, Palette.TextSoft, FontStyle.Bold);
             heading.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(60, top - 60), new Vector2(-60, top));
             Text body = Ui.Label(title + "Items", card, items, 36, TextAnchor.UpperLeft, color);
             body.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(60, top - 210), new Vector2(-60, top - 70));

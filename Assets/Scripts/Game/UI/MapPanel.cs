@@ -80,7 +80,7 @@ namespace NuggetCreek.Game.UI
                     creeks.Add(NewRow(list, i));
             }
 
-            Text title = Ui.Title("Title", root, "MAP", 56);
+            Text title = Ui.PanelTitle(root, "MAP", 56);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -150), Vector2.zero);
             Ui.CloseButton(root, Close);
             Close();
@@ -159,7 +159,7 @@ namespace NuggetCreek.Game.UI
                 }
                 // Creeks beyond the next one stay in shadow until the trail reaches them.
                 if (creek.Picture != null)
-                    creek.Picture.color = i <= progress.RegionsUnlocked ? Color.white : LockedPicture;
+                    creek.Picture.color = i <= progress.RegionsUnlocked ? Color.white : Palette.Locked;
             }
             if (fog != null)
                 PlaceFog();
@@ -380,8 +380,6 @@ namespace NuggetCreek.Game.UI
             RegionChanged?.Invoke();
             Close();
         }
-
-        static readonly Color LockedPicture = new Color(0.3f, 0.3f, 0.3f, 1);
 
         static void SetAction(Creek creek, string text, bool interactable, bool price = false)
         {

@@ -52,7 +52,7 @@ namespace NuggetCreek.Game.UI
             this.session = session;
             root = Ui.Image("Upgrades", canvas, Palette.Panel).rectTransform.Fill();
 
-            Text title = Ui.Title("Title", root, "UPGRADES", 56);
+            Text title = Ui.PanelTitle(root, "UPGRADES", 56);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -150), Vector2.zero);
 
             CloseButton = Ui.CloseButton(root, Close);

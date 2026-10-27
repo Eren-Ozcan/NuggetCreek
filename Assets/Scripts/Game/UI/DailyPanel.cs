@@ -54,7 +54,7 @@ namespace NuggetCreek.Game.UI
             this.ads = ads;
             root = Ui.Image("Daily", canvas, Palette.Panel).rectTransform.Fill();
 
-            Text title = Ui.Title("Title", root, "DAILY", 56);
+            Text title = Ui.PanelTitle(root, "DAILY", 56);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -150), Vector2.zero);
             Ui.CloseButton(root, Close);
 
