@@ -32,25 +32,26 @@ namespace NuggetCreek.Game.UI
             this.session = session;
             this.ads = ads;
             root = Ui.Image("PouchModal", canvas, Palette.Dim).rectTransform.Fill();
-            RectTransform card = Ui.Panel("Card", root, Palette.Panel).rectTransform
+            RectTransform card = Ui.Panel("Card", root, Palette.Card).rectTransform
                 .Box(new Vector2(0.5f, 0.5f), new Vector2(900, 1000));
             Ui.CloseButton(card, Close);
 
-            // Kept clear of the close button in the corner; shrinks rather than running under it.
-            Text title = Ui.Title("Title", card, "GEM POUCH", 56);
-            title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(110, -130), new Vector2(-110, -30));
+            // Kept clear of the close button in the corner (120 wide, 20 in); shrinks rather than running under it.
+            Text title = Ui.Title("Title", card, "GEM POUCH", 56, Palette.TextLight);
+            title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(160, -130), new Vector2(-160, -30));
+            title.verticalOverflow = VerticalWrapMode.Truncate;
             title.resizeTextForBestFit = true;
             title.resizeTextMinSize = 32;
             title.resizeTextMaxSize = 56;
             EconomyConfig config = session.Economy.Config;
             Text contents = Ui.Label("Contents", card, $"Inside: {config.GemPouchMinGems}-{config.GemPouchMaxGems} Gems.\nIt opens with a short ad.",
-                32, TextAnchor.MiddleCenter, Palette.TextMuted);
+                32, TextAnchor.MiddleCenter, Palette.TextSoft);
             contents.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -240), new Vector2(-40, -130));
 
             RectTransform picture = FloaterPicture.Build("PouchPicture", card, FloaterKind.Pouch, 280);
             picture.Box(new Vector2(0.5f, 1), new Vector2(280, 280), new Vector2(0, -260));
 
-            status = Ui.Label("PouchStatus", card, "", 56, TextAnchor.MiddleCenter, Palette.GemText, FontStyle.Bold);
+            status = Ui.Label("PouchStatus", card, "", 56, TextAnchor.MiddleCenter, Palette.Gem, FontStyle.Bold);
             status.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -660), new Vector2(-40, -560));
 
             openButton = Ui.Button("PouchOpen", card, "", Palette.Ad, WatchAd, out openLabel, 40);

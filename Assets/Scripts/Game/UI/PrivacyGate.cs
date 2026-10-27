@@ -26,13 +26,13 @@ namespace NuggetCreek.Game.UI
         public PrivacyGate(Transform canvas)
         {
             root = Ui.Image("PrivacyGate", canvas, Palette.Background).rectTransform.Fill();
-            RectTransform card = Ui.Panel("Card", root, Palette.Panel).rectTransform
+            RectTransform card = Ui.Panel("Card", root, Palette.Card).rectTransform
                 .Box(new Vector2(0.5f, 0.5f), new Vector2(960, 1240));
 
-            Text title = Ui.Title("Title", card, "Welcome to Nugget Creek", 56);
+            Text title = Ui.Title("Title", card, "Welcome to Nugget Creek", 56, Palette.TextLight);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -150), new Vector2(-40, -40));
 
-            Text question = Ui.Label("Question", card, "How old are you?", 42, TextAnchor.MiddleCenter, Palette.Text);
+            Text question = Ui.Label("Question", card, "How old are you?", 42, TextAnchor.MiddleCenter, Palette.TextLight);
             question.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -260), new Vector2(-40, -170));
             string[] texts = { "Under 13", "13 - 17", "18 or older" };
             string[] names = { "AgeUnder13", "AgeTeen", "AgeAdult" };
@@ -48,7 +48,7 @@ namespace NuggetCreek.Game.UI
                 "We save your progress on this phone and, if you use Google Play Games, in your Google account. Analytics, crash reports and ads keep the game free " +
                 "and help us fix it. Ad choices can be changed any time in Settings.\n\n" +
                 "Tap Accept to agree to our Privacy Policy.",
-                34, TextAnchor.UpperLeft, Palette.TextMuted);
+                34, TextAnchor.UpperLeft, Palette.TextSoft);
             body.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(50, 200), new Vector2(-50, -440));
 
             Ui.Button("ReadPolicy", card, "Read Policy", Palette.ButtonAlt, () => Application.OpenURL(Compliance.PrivacyPolicyUrl), out _, 40)

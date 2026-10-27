@@ -46,15 +46,15 @@ namespace NuggetCreek.Game.UI
             this.session = session;
             this.ads = ads;
             root = Ui.Image("ChestModal", canvas, Palette.Dim).rectTransform.Fill();
-            RectTransform card = Ui.Panel("Card", root, Palette.Panel).rectTransform
+            RectTransform card = Ui.Panel("Card", root, Palette.Card).rectTransform
                 .Box(new Vector2(0.5f, 0.5f), new Vector2(940, 1380));
 
-            Text title = Ui.Title("Title", card, "CREEK CHEST", 56);
+            Text title = Ui.Title("Title", card, "CREEK CHEST", 56, Palette.TextLight);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -130), new Vector2(0, -30));
 
             EconomyConfig config = session.Economy.Config;
             string odds = $"Inside: Dollars and 1 gear card.\nCommon {config.ChestCardOdds[0] * 100:0}%  -  Rare {config.ChestCardOdds[1] * 100:0}%  -  Legendary {config.ChestCardOdds[2] * 100:0}%";
-            Text contents = Ui.Label("Odds", card, odds, 32, TextAnchor.MiddleCenter, Palette.TextMuted);
+            Text contents = Ui.Label("Odds", card, odds, 32, TextAnchor.MiddleCenter, Palette.TextSoft);
             contents.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -260), new Vector2(-40, -140));
 
             picture = Ui.Icon("ChestPicture", card, closedSprite);
@@ -63,9 +63,9 @@ namespace NuggetCreek.Game.UI
             // Dollars and the card fade in once the lid is open.
             RectTransform rewardArea = Ui.Rect("RewardArea", card).Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -940), new Vector2(-40, -610));
             rewardGroup = rewardArea.gameObject.AddComponent<CanvasGroup>();
-            status = Ui.Label("ChestStatus", rewardArea, "", 44, TextAnchor.MiddleCenter, Palette.GoldText, FontStyle.Bold);
+            status = Ui.Label("ChestStatus", rewardArea, "", 44, TextAnchor.MiddleCenter, Palette.Gold, FontStyle.Bold);
             status.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -90), Vector2.zero);
-            reward = Ui.Label("ChestReward", rewardArea, "", 40, TextAnchor.MiddleCenter, Palette.Text, FontStyle.Bold);
+            reward = Ui.Label("ChestReward", rewardArea, "", 40, TextAnchor.MiddleCenter, Palette.TextLight, FontStyle.Bold);
             reward.rectTransform.Place(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -100));
 
             openNow = Ui.Button("OpenNow", card, "", Palette.GemButton, OpenNow, out openNowLabel, 40);

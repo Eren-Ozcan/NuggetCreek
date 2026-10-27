@@ -51,14 +51,14 @@ namespace NuggetCreek.Game.UI
         {
             this.session = session;
             root = Ui.Image("CandidateModal", canvas, Palette.Dim).rectTransform.Fill();
-            RectTransform card = Ui.Panel("Card", root, Palette.Panel).rectTransform
+            RectTransform card = Ui.Panel("Card", root, Palette.Card).rectTransform
                 .Box(new Vector2(0.5f, 0.5f), new Vector2(940, 1080));
             Card = card;
 
-            Text title = Ui.Title("Title", card, "NEW CREW", 56);
+            Text title = Ui.Title("Title", card, "NEW CREW", 56, Palette.TextLight);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -130), new Vector2(0, -30));
 
-            timer = Ui.Label("Timer", card, "", 34, TextAnchor.MiddleCenter, Palette.TextMuted);
+            timer = Ui.Label("Timer", card, "", 34, TextAnchor.MiddleCenter, Palette.TextSoft);
             timer.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -200), new Vector2(-40, -130));
 
             for (int i = 0; i < slots.Length; i++)
@@ -129,15 +129,15 @@ namespace NuggetCreek.Game.UI
         {
             var slot = new Slot();
             const float height = 300;
-            slot.Root = Ui.Panel("Candidate", card, Palette.Row).rectTransform
+            slot.Root = Ui.Panel("Candidate", card, Palette.Well).rectTransform
                 .Box(new Vector2(0.5f, 1), new Vector2(860, height), new Vector2(0, -220 - position * 330));
             // Smaller than the card so the effect text keeps room above the Hire button.
             // Built with any portrait; Refresh swaps in the candidate's own.
             float inset = Ui.RowPicture(slot.Root, height - 80, Art.Portrait(GameCatalog.Crew[0].Id), out slot.Portrait);
 
-            slot.Name = Ui.Label("Name", slot.Root, "", 46, TextAnchor.UpperLeft, Palette.Text, FontStyle.Bold);
+            slot.Name = Ui.Label("Name", slot.Root, "", 46, TextAnchor.UpperLeft, Palette.TextLight, FontStyle.Bold);
             slot.Name.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(inset, 0), new Vector2(-30, -26));
-            slot.Effect = Ui.Label("Effect", slot.Root, "", 34, TextAnchor.UpperLeft, Palette.TextMuted);
+            slot.Effect = Ui.Label("Effect", slot.Root, "", 34, TextAnchor.UpperLeft, Palette.TextSoft);
             slot.Effect.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(inset, 0), new Vector2(-30, -90));
 
             slot.Hire = Ui.Button("Hire", slot.Root, "", Palette.GemButton, () => Hire(slot), out slot.HireLabel, 38);

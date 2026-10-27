@@ -27,23 +27,24 @@ namespace NuggetCreek.Game.UI
             this.session = session;
             this.ads = ads;
             root = Ui.Image("CrateModal", canvas, Palette.Dim).rectTransform.Fill();
-            RectTransform card = Ui.Panel("Card", root, Palette.Panel).rectTransform
+            RectTransform card = Ui.Panel("Card", root, Palette.Card).rectTransform
                 .Box(new Vector2(0.5f, 0.5f), new Vector2(900, 980));
             Ui.CloseButton(card, Close);
 
-            // Kept clear of the close button in the corner; shrinks rather than running under it.
-            Text title = Ui.Title("Title", card, "DRIFTWOOD CRATE", 56);
-            title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(110, -130), new Vector2(-110, -30));
+            // Kept clear of the close button in the corner (120 wide, 20 in); shrinks rather than running under it.
+            Text title = Ui.Title("Title", card, "DRIFTWOOD CRATE", 56, Palette.TextLight);
+            title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(160, -130), new Vector2(-160, -30));
+            title.verticalOverflow = VerticalWrapMode.Truncate;
             title.resizeTextForBestFit = true;
             title.resizeTextMinSize = 32;
             title.resizeTextMaxSize = 56;
-            Text contents = Ui.Label("Contents", card, "Washed down the creek. Dollars inside.", 32, TextAnchor.MiddleCenter, Palette.TextMuted);
+            Text contents = Ui.Label("Contents", card, "Washed down the creek. Dollars inside.", 32, TextAnchor.MiddleCenter, Palette.TextSoft);
             contents.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -200), new Vector2(-40, -130));
 
             RectTransform picture = FloaterPicture.Build("CratePicture", card, FloaterKind.Crate, 300);
             picture.Box(new Vector2(0.5f, 1), new Vector2(300, 300), new Vector2(0, -220));
 
-            amount = Ui.Label("CrateAmount", card, "", 60, TextAnchor.MiddleCenter, Palette.GoldText, FontStyle.Bold);
+            amount = Ui.Label("CrateAmount", card, "", 60, TextAnchor.MiddleCenter, Palette.Gold, FontStyle.Bold);
             amount.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -640), new Vector2(-40, -540));
 
             Button claim = Ui.Button("CrateClaim", card, "Claim", Palette.Button, Claim, out _, 44);

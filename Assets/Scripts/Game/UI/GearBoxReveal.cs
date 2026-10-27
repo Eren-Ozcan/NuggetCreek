@@ -45,10 +45,10 @@ namespace NuggetCreek.Game.UI
         {
             this.boxSprites = boxSprites;
             root = Ui.Image("GearBoxReveal", parent, Palette.Dim).rectTransform.Fill();
-            card = Ui.Panel("Card", root, Palette.Panel).rectTransform
+            card = Ui.Panel("Card", root, Palette.Card).rectTransform
                 .Box(new Vector2(0.5f, 0.5f), new Vector2(960, CardHeight(maxCards)));
 
-            title = Ui.Title("Title", card, "", 52);
+            title = Ui.Title("Title", card, "", 52, Palette.TextLight);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -130), new Vector2(0, -30));
 
             box = Ui.Icon("BoxPicture", card, null, Palette.Nugget);
@@ -112,16 +112,16 @@ namespace NuggetCreek.Game.UI
         CardRow NewRow(RectTransform card, int index)
         {
             float top = -RowsTop - index * RowStep;
-            Image background = Ui.Panel("Card" + index, card, Palette.Row);
+            Image background = Ui.Panel("Card" + index, card, Palette.Well);
             RectTransform rt = background.rectTransform.Place(new Vector2(0, 1), Vector2.one,
                 new Vector2(40, top - RowHeight), new Vector2(-40, top));
             var row = new CardRow { Root = rt, Group = rt.gameObject.AddComponent<CanvasGroup>() };
 
             // Every row reserves the picture slot; the sprite is set per card.
             float inset = Ui.RowPicture(rt, RowHeight, Ui.Circle, out row.Picture);
-            row.Name = Ui.Label("Name", rt, "", 36, TextAnchor.MiddleLeft, Palette.Text, FontStyle.Bold);
+            row.Name = Ui.Label("Name", rt, "", 36, TextAnchor.MiddleLeft, Palette.TextLight, FontStyle.Bold);
             row.Name.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(inset, 0), new Vector2(-300, 0));
-            row.State = Ui.Label("State", rt, "", 32, TextAnchor.MiddleRight, Palette.TextMuted, FontStyle.Bold);
+            row.State = Ui.Label("State", rt, "", 32, TextAnchor.MiddleRight, Palette.TextSoft, FontStyle.Bold);
             row.State.rectTransform.Place(new Vector2(1, 0), Vector2.one, new Vector2(-300, 0), new Vector2(-24, 0));
             return row;
         }
@@ -141,12 +141,12 @@ namespace NuggetCreek.Game.UI
             else if (card.LevelledUp)
             {
                 row.State.SetText("Level up!");
-                row.State.color = Palette.Text;
+                row.State.color = Palette.TextLight;
             }
             else
             {
                 row.State.SetText("+" + Effects.Gems(card.Gems));
-                row.State.color = Palette.GemText;
+                row.State.color = Palette.Gem;
             }
         }
 
@@ -155,8 +155,8 @@ namespace NuggetCreek.Game.UI
             switch (rarity)
             {
                 case Rarity.Rare: return Palette.RichNugget;
-                case Rarity.Legendary: return Palette.GoldText;
-                default: return Palette.TextMuted;
+                case Rarity.Legendary: return Palette.Gold;
+                default: return Palette.TextSoft;
             }
         }
     }

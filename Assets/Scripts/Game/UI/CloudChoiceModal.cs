@@ -23,15 +23,15 @@ namespace NuggetCreek.Game.UI
         public CloudChoiceModal(Transform canvas)
         {
             root = Ui.Image("CloudChoice", canvas, Palette.Background).rectTransform.Fill();
-            RectTransform card = Ui.Panel("Card", root, Palette.Panel).rectTransform
+            RectTransform card = Ui.Panel("Card", root, Palette.Card).rectTransform
                 .Box(new Vector2(0.5f, 0.5f), new Vector2(960, 1100));
 
-            Text title = Ui.Title("Title", card, "Two saves found", 56);
+            Text title = Ui.Title("Title", card, "Two saves found", 56, Palette.TextLight);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -150), new Vector2(-40, -40));
 
             Text intro = Ui.Label("Intro", card,
                 "Your Google Play save is further along than the one on this phone. Pick one; the other is replaced.",
-                34, TextAnchor.UpperLeft, Palette.TextMuted);
+                34, TextAnchor.UpperLeft, Palette.TextSoft);
             intro.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(50, -330), new Vector2(-50, -170));
 
             localLine = Side(card, "Local", "This phone", -350);
@@ -48,9 +48,9 @@ namespace NuggetCreek.Game.UI
         {
             RectTransform box = Ui.Panel(name, card, Palette.ButtonAlt).rectTransform
                 .Place(new Vector2(0, 1), Vector2.one, new Vector2(40, top - 200), new Vector2(-40, top));
-            Text label = Ui.Label("Heading", box, heading, 38, TextAnchor.UpperLeft, Palette.GoldText, FontStyle.Bold);
+            Text label = Ui.Label("Heading", box, heading, 38, TextAnchor.UpperLeft, Palette.Gold, FontStyle.Bold);
             label.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(30, 20), new Vector2(-30, -20));
-            Text line = Ui.Label("Line", box, "", 32, TextAnchor.LowerLeft, Palette.Text);
+            Text line = Ui.Label("Line", box, "", 32, TextAnchor.LowerLeft, Palette.TextLight);
             line.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(30, 20), new Vector2(-30, -20));
             return line;
         }

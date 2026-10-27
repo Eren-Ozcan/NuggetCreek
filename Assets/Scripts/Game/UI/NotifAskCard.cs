@@ -18,12 +18,12 @@ namespace NuggetCreek.Game.UI
         public NotifAskCard(Transform canvas)
         {
             root = Ui.Image("NotifAsk", canvas, Palette.Dim).rectTransform.Fill();
-            RectTransform card = Ui.Panel("Card", root, Palette.Panel).rectTransform
+            RectTransform card = Ui.Panel("Card", root, Palette.Card).rectTransform
                 .Box(new Vector2(0.5f, 0.5f), new Vector2(900, 620));
-            Text title = Ui.Title("Title", card, "Amos", 52);
+            Text title = Ui.Title("Title", card, "Amos", 52, Palette.TextLight);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -120), new Vector2(0, -30));
             Text line = Ui.Label("Line", card, "\"I'll keep digging while you're gone. Want me to holler when the pan's full?\"",
-                40, TextAnchor.MiddleCenter, Palette.Text);
+                40, TextAnchor.MiddleCenter, Palette.TextLight);
             line.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(50, 190), new Vector2(-50, -130));
             Ui.Button("NotNow", card, "Not now", Palette.ButtonAlt, () => Answer(false), out _, 40).AsRect()
                 .Place(Vector2.zero, new Vector2(0.5f, 0), new Vector2(40, 40), new Vector2(-15, 160));
