@@ -12,7 +12,7 @@ below, trader status (yes, Terms URL `https://yilkgames.com/privacy-policy/#term
 listing text and icon (draft), store settings (Game > Simulation; tags Incremental, Casual,
 Business & Tycoons; contact email and website). Content rating submitted 2026-11-22 (owner accepted the IARC terms and the loot-box ratings):
 ESRB Everyone, PEGI 3, IARC 3+, but USK 12, Australia Adult and Brazil 18+ because of paid random
-items. Open: feature graphic and phone screenshots. Saved changes wait on the Publishing overview;
+items. Feature graphic and five captioned phone screenshots saved to the draft listing 2026-11-23. Saved changes wait on the Publishing overview;
 nothing was sent for review.
 
 ## Main store listing (en-US, default language)
@@ -179,7 +179,7 @@ Notes for the form:
 
 - [x] Play Console app created (2026-11-21), package `com.yilkgames.nuggetcreek`, "Game", free
 - [x] "Ads: yes" declaration
-- [ ] Main store listing pasted from above, graphics uploaded from the pictures repo
+- [x] Main store listing pasted from above, graphics uploaded from the pictures repo
       (512 icon, 1024x500 feature graphic, at least 4 phone screenshots with the final art)
 - [ ] App content: every row of the table above, content rating certificate received
 - [x] Data safety saved (2026-11-22; goes to review with the first release)
