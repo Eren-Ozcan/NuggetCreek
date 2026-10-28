@@ -148,11 +148,11 @@ namespace NuggetCreek.Game.UI
                 pete.rectTransform.Box(Vector2.zero, new Vector2(PeteWidth, peteHeight));
             }
 
-            Image speech = Ui.Panel("Speech", stage, Palette.Panel);
+            Image speech = Ui.Panel("Speech", stage, Palette.Card);
             speech.raycastTarget = false;
             panel = speech.rectTransform;
             var shadow = speech.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0, 0, 0, 0.35f);
+            shadow.effectColor = Palette.Ink(0.35f);
             shadow.effectDistance = new Vector2(0, -10);
 
             Image plate = Ui.Panel("NamePlate", panel, Palette.Button);
@@ -165,12 +165,12 @@ namespace NuggetCreek.Game.UI
             face = Ui.Icon("Face", panel, drawing ?? Art.Portrait("old_pete_portrait"));
             face?.rectTransform.Box(new Vector2(0, 0), new Vector2(160, CompactHeight - 30), new Vector2(18, 10));
 
-            text = Ui.Label("Text", panel, "", 42, TextAnchor.UpperLeft, Palette.Text);
+            text = Ui.Label("Text", panel, "", 42, TextAnchor.UpperLeft, Palette.TextLight);
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = 28;
             text.resizeTextMaxSize = Mathf.RoundToInt(42 * Ui.TextScale);
             text.verticalOverflow = VerticalWrapMode.Truncate;
-            more = Ui.Label("More", panel, "Tap to continue", 28, TextAnchor.LowerRight, Palette.TextMuted);
+            more = Ui.Label("More", panel, "Tap to continue", 28, TextAnchor.LowerRight, Palette.TextSoft);
             more.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(36, 14), new Vector2(-30, -14));
 
             hand = Ui.Rect("Hand", root);
@@ -403,7 +403,7 @@ namespace NuggetCreek.Game.UI
             PlaceStage(screen, hole);
             AnimateHand(screen, point);
             more.gameObject.SetActive(step.Until == Until.Tap && typed >= step.Line.Length);
-            more.color = new Color(Palette.TextMuted.r, Palette.TextMuted.g, Palette.TextMuted.b, 0.55f + 0.45f * Mathf.Sin(stepAge * 4));
+            more.color = new Color(Palette.TextSoft.r, Palette.TextSoft.g, Palette.TextSoft.b, 0.55f + 0.45f * Mathf.Sin(stepAge * 4));
         }
 
         Rect? HoleRect()

@@ -746,11 +746,11 @@ namespace NuggetCreek.Game
         {
             // The money card: the creek's picture on its left edge, the Dollars, the creek and
             // Amos's rate under them, the Gems pill in its corner.
-            RectTransform card = Ui.Panel("MoneyCard", root, Palette.Panel).rectTransform
+            RectTransform card = Ui.Panel("MoneyCard", root, Palette.Card).rectTransform
                 .Box(new Vector2(0.5f, 1), new Vector2(600, 172), new Vector2(30, -26));
             Float(card);
 
-            Image badgeRing = Ui.Image("CreekBadge", card, Palette.Text, Ui.Circle);
+            Image badgeRing = Ui.Image("CreekBadge", card, Palette.TextSoft, Ui.Circle);
             badgeRing.raycastTarget = false;
             badgeRing.rectTransform.Box(new Vector2(0, 0.5f), new Vector2(150, 150), new Vector2(-62, 0));
             Image badgeMask = Ui.Image("Mask", badgeRing.transform, Color.white, Ui.Circle);
@@ -762,7 +762,8 @@ namespace NuggetCreek.Game
             creekBadge.preserveAspect = false;
             creekBadge.rectTransform.Fill();
 
-            dollarsLabel = Ui.Label("Dollars", card, "", 84, TextAnchor.MiddleCenter, Palette.Text, FontStyle.Bold);
+            dollarsLabel = Ui.Label("Dollars", card, "", 84, TextAnchor.MiddleCenter, Palette.Gold, FontStyle.Bold);
+            dollarsLabel.gameObject.AddComponent<Outline>().effectColor = Palette.Ink(0.45f);
             dollarsLabel.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(96, -112), new Vector2(-150, -8));
             // Late-game amounts are long; shrink rather than wrap. Best fit only shrinks text that may not overflow.
             dollarsLabel.resizeTextForBestFit = true;
@@ -770,7 +771,7 @@ namespace NuggetCreek.Game
             dollarsLabel.resizeTextMaxSize = 84;
             dollarsLabel.verticalOverflow = VerticalWrapMode.Truncate;
 
-            statusLabel = Ui.Label("Status", card, "", 28, TextAnchor.MiddleCenter, Palette.TextMuted);
+            statusLabel = Ui.Label("Status", card, "", 28, TextAnchor.MiddleCenter, Palette.TextSoft);
             statusLabel.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(96, 14), new Vector2(-20, 62));
             statusLabel.resizeTextForBestFit = true;
             statusLabel.resizeTextMinSize = 18;
@@ -788,7 +789,7 @@ namespace NuggetCreek.Game
             gemsLabel.resizeTextMaxSize = 34;
 
             // The goal strip under the card: what to do next, green when it can be claimed.
-            goalButton = Ui.Button("GoalButton", root, "", Palette.Row, ClaimGoal, out goalLabel, 28);
+            goalButton = Ui.Button("GoalButton", root, "", Palette.Card, ClaimGoal, out goalLabel, 28);
             goalButton.AsRect().Box(new Vector2(0.5f, 1), new Vector2(600, Ui.TapHeight), new Vector2(30, -204));
             Float(goalButton);
             // An unfinished goal is a plain strip, not a greyed-out button.
@@ -921,7 +922,7 @@ namespace NuggetCreek.Game
 
             // The upgrade button (design doc 12.2, v0.19): its left half buys the cheapest
             // affordable upgrade at once and keeps buying while held; its right half opens the panel.
-            RectTransform card = Ui.Panel("UpgradeCard", root, Palette.Panel).rectTransform
+            RectTransform card = Ui.Panel("UpgradeCard", root, Palette.Card).rectTransform
                 .Box(new Vector2(0.5f, 0), new Vector2(400, 190), new Vector2(0, 30));
             Float(card);
             quickBuyButton = Ui.Button("QuickBuy", card, "", Palette.ButtonAlt, QuickBuy, out quickBuyLabel, 30);
@@ -1009,14 +1010,14 @@ namespace NuggetCreek.Game
         static void Float(Component control)
         {
             var shadow = control.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0, 0.08f, 0.08f, 0.35f);
+            shadow.effectColor = Palette.RiverShade(0.35f);
             shadow.effectDistance = new Vector2(0, -8);
         }
 
         static void Outlined(Text label)
         {
             var outline = label.gameObject.AddComponent<Outline>();
-            outline.effectColor = new Color(0, 0, 0, 0.45f);
+            outline.effectColor = Palette.Ink(0.45f);
             outline.effectDistance = new Vector2(2, -2);
         }
 
@@ -1041,7 +1042,7 @@ namespace NuggetCreek.Game
 
         void AddCrewFace(string id, bool amos)
         {
-            Button face = Ui.Button("Crew_" + id, crewColumn, "", Palette.Panel, () => OpenUpgrades(amos), out Text label, 20);
+            Button face = Ui.Button("Crew_" + id, crewColumn, "", Palette.Card, () => OpenUpgrades(amos), out Text label, 20);
             face.AsRect().sizeDelta = new Vector2(SideSize - 14, SideSize - 14);
             Image picture = Ui.Icon("Face", face.transform, Art.Portrait(id), Palette.Amos);
             picture.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(8, 8 + Ui.Lip), new Vector2(-8, -8));
@@ -1296,8 +1297,8 @@ namespace NuggetCreek.Game
             bool done = session.IsCurrentGoalComplete;
             if (goalButton.interactable != done)
                 goalButton.interactable = done;
-            goalButton.GetComponent<Image>().color = done ? Palette.GemButton : Palette.Row;
-            goalLabel.color = done ? Palette.TextLight : Palette.Text;
+            goalButton.GetComponent<Image>().color = done ? Palette.GemButton : Palette.Card;
+            goalLabel.color = Palette.TextLight;
             if (goal == null)
                 goalLabel.SetText(NextStep());
             else if (done)
@@ -1384,7 +1385,7 @@ namespace NuggetCreek.Game
                 fold.blocksRaycasts = show;
             }
             ShowDebug(false);
-            Button toggle = Ui.Button("DebugToggle", root, "DEV", new Color(0, 0, 0, 0.35f), () => ShowDebug(fold.alpha < 0.5f), out _, 26);
+            Button toggle = Ui.Button("DebugToggle", root, "DEV", Palette.Ink(0.35f), () => ShowDebug(fold.alpha < 0.5f), out _, 26);
             // Bottom left, between the map and the upgrade button: clear of the menu over the map.
             toggle.AsRect().Box(Vector2.zero, new Vector2(96, 64), new Vector2(20 + 150 + SideGap, 40));
             AddDebugButton(column, 0, "+$1K", () => session.Earn(1e3));
@@ -1408,7 +1409,7 @@ namespace NuggetCreek.Game
 
         static void AddDebugButton(RectTransform column, int index, string text, System.Action onClick)
         {
-            Button button = Ui.Button(text, column, text, new Color(0, 0, 0, 0.45f), onClick, out _, 30);
+            Button button = Ui.Button(text, column, text, Palette.Ink(0.45f), onClick, out _, 30);
             // Sixteen to a column; more start a second column to the left.
             const int perColumn = 16;
             button.AsRect().Box(new Vector2(1, 1), new Vector2(200, 84), new Vector2(-(index / perColumn) * 210, -(index % perColumn) * 96));
