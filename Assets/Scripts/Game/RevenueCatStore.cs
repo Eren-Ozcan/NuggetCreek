@@ -15,7 +15,11 @@ namespace NuggetCreek.Game
         const string InApp = "inapp";
 
         readonly Purchases purchases;
+        readonly string apiKey;
+        readonly int createdFrame;
         readonly Dictionary<string, Purchases.StoreProduct> products = new Dictionary<string, Purchases.StoreProduct>();
+        readonly List<Action<IReadOnlyList<string>>> waitingRestores = new List<Action<IReadOnlyList<string>>>();
+        bool configured;
         ShopItem pending;
 
         public bool IsBusy => pending != null;
@@ -25,6 +29,18 @@ namespace NuggetCreek.Game
             purchases = host.AddComponent<Purchases>();
             // Configured from code, so the key is not kept in the scene.
             purchases.useRuntimeSetup = true;
+            this.apiKey = apiKey;
+            // Purchases creates its platform wrapper in Start(), so Configure has to wait until
+            // that has run: calling it in the frame the component is added throws a
+            // NullReferenceException inside the SDK.
+            createdFrame = Time.frameCount;
+        }
+
+        public void Tick(float deltaSeconds)
+        {
+            if (configured || Time.frameCount <= createdFrame)
+                return;
+            configured = true;
             purchases.Configure(Purchases.PurchasesConfiguration.Builder.Init(apiKey).Build());
 
             var ids = new List<string>();
@@ -41,6 +57,10 @@ namespace NuggetCreek.Game
                     products[product.Identifier] = product;
                 Debug.Log($"[Store] {products.Count} products loaded");
             }, InApp);
+
+            foreach (Action<IReadOnlyList<string>> onOwned in waitingRestores)
+                Restore(onOwned);
+            waitingRestores.Clear();
         }
 
         public string PriceText(ShopItem item) =>
@@ -53,6 +73,11 @@ namespace NuggetCreek.Game
             if (IsBusy || item == null)
             {
                 onFinished?.Invoke(StoreResult.Failed("busy"));
+                return;
+            }
+            if (!configured)
+            {
+                onFinished?.Invoke(StoreResult.Failed("not_ready"));
                 return;
             }
             pending = item;
@@ -78,6 +103,11 @@ namespace NuggetCreek.Game
 
         public void Restore(Action<IReadOnlyList<string>> onOwned)
         {
+            if (!configured)
+            {
+                waitingRestores.Add(onOwned);
+                return;
+            }
             purchases.RestorePurchases((info, error) =>
             {
                 if (error != null || info == null)
@@ -89,8 +119,6 @@ namespace NuggetCreek.Game
                 onOwned?.Invoke(info.AllPurchasedProductIdentifiers ?? new List<string>());
             });
         }
-
-        public void Tick(float deltaSeconds) { }
     }
 
     /// <summary>
