@@ -460,7 +460,7 @@ namespace NuggetCreek.PlayModeTests
             yield return null;
             Assert.That(IsActive("Shop"), Is.True);
             Assert.That(IsActive("Offer_RemoveAds"), Is.True);
-            StringAssert.Contains("$9.98 more in any purchase removes ads", Label("AdsLine").text);
+            StringAssert.Contains("Purchases add up", Label("AdsLine").text);
             yield return Shot("16_shop_offers");
 
             Click("TabGems");

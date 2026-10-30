@@ -154,9 +154,7 @@ namespace NuggetCreek.Game.UI
             foreach (Row row in rows)
                 row.Refresh();
             noOffers.SetActive(ActiveTimedOffers() == 0);
-            long cents = session.CentsToRemoveAds;
-            adsLine.SetText(session.Progress.AdsRemoved ? "Ads are off for good. Thank you!"
-                : $"{Money(cents)} more in any purchase removes ads.");
+            adsLine.SetText(session.Progress.AdsRemoved ? "Ads are off for good. Thank you!" : AdsProgressText());
             if (session.Progress.AdsRemovedNoticePending)
             {
                 result.SetText(result.text + (result.text.Length > 0 ? "\n" : "") + "Ads are off for good.");
@@ -332,7 +330,19 @@ namespace NuggetCreek.Game.UI
             return string.Join(" + ", parts);
         }
 
-        static string Money(long cents) => "$" + (cents / 100.0).ToString("0.00");
+        /// <summary>
+        /// How close purchases are to turning ads off. The threshold is kept in USD cents, so it
+        /// is shown as a share, never as a dollar amount the player's store would not charge.
+        /// </summary>
+        string AdsProgressText()
+        {
+            long threshold = session.Economy.Config.RemoveAdsThresholdCents;
+            long spent = threshold - session.CentsToRemoveAds;
+            if (threshold <= 0 || spent <= 0)
+                return "Purchases add up: enough of them turn ads off for good.";
+            long percent = Math.Min(99, spent * 100 / threshold);
+            return $"{percent}% of the way to turning ads off for good.";
+        }
 
         // --- Buying ---
 
