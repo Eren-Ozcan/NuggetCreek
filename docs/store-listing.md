@@ -184,7 +184,27 @@ Notes for the form:
 - [ ] App content: every row of the table above, content rating certificate received
 - [x] Data safety saved (2026-11-22; goes to review with the first release)
 - [ ] AdMob app linked to the store listing (removes "Review required")
-- [ ] RevenueCat key and Play products, then the IAP test with a licence tester
+- [x] Play products (2026-11-23): all 15 `ShopCatalog` ids created and active as one-time
+      products, each with one purchase option `buy` (backwards compatible), USD base price
+      from `PriceCents`, auto-converted to every country (for example $0.99 = TRY 59.99).
+- [x] RevenueCat (2026-11-23): project "Nugget Creek" (`d337c677`), Play app `appface3bb3e3`,
+      public key in `RevenueCatKeys.Google`. All 15 products in the catalog (13 consumable;
+      `nc.offer.gear_slot` and `nc.offer.remove_ads` non-consumable so Restore finds them).
+      Service account `revenuecat-play-billing@nugget-creek` shows "Valid credentials".
+      Real-time notifications: topic `projects/nugget-creek/topics/Play-Store-Notifications`
+      (Google Play's notification account added as publisher by hand), set in Play Console
+      Monetization setup for all one-time products; the test notification arrived.
+- [x] IAP test with a licence tester on a phone (2026-11-24, internal test link
+      `https://play.google.com/apps/internaltest/4700893021871782939`). Licence testers: the
+      "Kapalı test testers" list (19 accounts, includes both test phones). Dev build of 0.1.2
+      with the store fix: Remove Ads bought, a gem pack bought twice (consumed), and a
+      reinstall restored Remove Ads. 0.1.3 from Play starts, loads the 15 products and
+      restores Remove Ads.
 - [ ] Play Games project and cloud save test (`docs/CLOUD_SAVE.md`)
-- [ ] First `BuildReleaseAab` upload to internal testing, then closed testing with 12 testers
-      for 14 days
+- [x] First upload to internal testing (2026-11-23): 0.1.1 (101), released to the
+      "Test devices" list (the two test phones). Built without a RevenueCat key, so its shop
+      still uses the fake store. 0.1.2 (102) with the RevenueCat key replaced it the same day.
+      0.1.2 hung on a blank screen at every start (the store configured RevenueCat before the
+      SDK's Start had run); 0.1.3 (103, 2026-11-24) fixes it and replaced 0.1.2.
+- [ ] Closed testing with 12 testers for 14 days, from the first build with the RevenueCat
+      key (the "Kapalı test testers" list has 19 accounts)
