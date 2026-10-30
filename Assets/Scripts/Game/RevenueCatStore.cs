@@ -94,12 +94,11 @@ namespace NuggetCreek.Game
     }
 
     /// <summary>
-    /// RevenueCat public SDK keys (safe to ship). Empty until the Nugget Creek project exists
-    /// in RevenueCat, which needs the Play Console app; until then every build uses the fake
-    /// store.
+    /// RevenueCat public SDK keys (safe to ship). Google is the Play Store app of the
+    /// "Nugget Creek" RevenueCat project. An empty key falls back to the fake store.
     /// </summary>
     static class RevenueCatKeys
     {
-        public const string Google = "";
+        public const string Google = "goog_mWhitbEBVTgJlGnDnbVguSbTkkl";
     }
 }
