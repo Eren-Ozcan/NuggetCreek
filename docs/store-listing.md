@@ -207,4 +207,13 @@ Notes for the form:
       0.1.2 hung on a blank screen at every start (the store configured RevenueCat before the
       SDK's Start had run); 0.1.3 (103, 2026-11-24) fixes it and replaced 0.1.2.
 - [ ] Closed testing with 12 testers for 14 days, from the first build with the RevenueCat
-      key (the "Kapalı test testers" list has 19 accounts)
+      key (the "Kapalı test testers" list has 19 accounts). Sent to review 2026-11-24:
+      track "Alpha", 0.1.3 (103) at full rollout, 177 countries plus the rest of the world,
+      tester list "Kapalı test testers". The same submission finalised the store listing
+      (no asset declared as AI-generated) and carried the queued App content forms and the
+      category (Simulation). Google Play Games on PC was turned off in Advanced settings;
+      Android XR stays on (default). The 14 days count from approval and tester opt-in.
+- [ ] Before applying for production: the pre-review check flagged
+      `android.hardware.screen.portrait` as a required feature (Unity adds it to
+      portrait-only builds, so some devices cannot install). It was ignored for the closed
+      test; mark it `required="false"` in the manifest from 0.1.4 (104) on.
