@@ -106,6 +106,10 @@ namespace NuggetCreek.Editor
             string path = $"{OutputDir}/NuggetCreek-{version}-{version.VersionCode}{suffix}{(aab ? ".aab" : ".apk")}";
             if (aab && File.Exists(path))
                 throw new InvalidOperationException($"{path} exists; bump the version before a new upload");
+            // Gradle updates an existing APK in place and leaves the replaced entries as dead
+            // space (a rebuilt libil2cpp.so added ~20 MB), which skews the measured APK size.
+            if (File.Exists(path))
+                File.Delete(path);
 
             var options = new BuildPlayerOptions
             {
