@@ -20,7 +20,9 @@ Google account. We run no server and hold no copy.
   forgets the other phone's monotonic clock readings and scheduled notifications, and
   reloads the scene. The next return is paid on trusted time only, like after a reboot.
 - **Uploads:** every time the app goes to the background, and at most every 5 minutes
-  while playing. Play time is set on the slot, and conflicting writes resolve to the
+  while playing. The write goes through the Java snapshot API directly (`PlayGamesSlot.Write`):
+  the plugin runs each step's callback on Unity's game thread, which stops in the background,
+  so its own open-then-commit only went on at the next return and failed with `InternalError`. Play time is set on the slot, and conflicting writes resolve to the
   longer play time.
 - **Delete my data** deletes the slot too. If that fails (offline, signed out), a flag
   stays in PlayerPrefs and the delete finishes at the next sign-in, before anything is read.
@@ -84,6 +86,13 @@ Play Games call is made, the Settings row is hidden, and the game behaves as bef
    - play a little on a second phone (or after clearing data and skipping the restore),
      then open the first: "Two saves found" appears only when the other copy is further;
    - Settings > Delete my data, reinstall: nothing comes back;
-   - airplane mode at launch: no restore, no upload, the Settings row offers a retry.
+   - airplane mode at launch: the game starts normally. Play Games keeps its own copy of the
+     slot on the phone, so the read succeeds offline, writes are queued and sent once online,
+     and a reinstall while offline still restores from that copy. The retry row only shows when
+     Play Games itself fails (signed out, error).
+
+   Passed 2026-12-01 on the POT-LX1 (Android 10) with a dev build: reinstall restores the last
+   background upload, offline start and offline reinstall keep the progress, Delete my data
+   plus reinstall starts fresh. The two-phone check is still open (needs a second phone).
 7. Update `yilkgames.com` if what is stored changes, and the Data Safety answers in
    `docs/store-listing.md`.
