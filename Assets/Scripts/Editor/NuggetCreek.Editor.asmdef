@@ -6,7 +6,8 @@
         "NuggetCreek.Game",
         "UnityEngine.UI",
         "Unity.InputSystem",
-        "Unity.Notifications"
+        "Unity.Notifications",
+        "Google.Play.Games.Editor"
     ],
     "includePlatforms": [
         "Editor"
