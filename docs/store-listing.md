@@ -200,7 +200,11 @@ Notes for the form:
       with the store fix: Remove Ads bought, a gem pack bought twice (consumed), and a
       reinstall restored Remove Ads. 0.1.3 from Play starts, loads the 15 products and
       restores Remove Ads.
-- [ ] Play Games project and cloud save test (`docs/CLOUD_SAVE.md`)
+- [ ] Play Games project and cloud save test (`docs/CLOUD_SAVE.md`). Project, OAuth, credentials
+      and Unity setup done 2026-12-01; device test and publishing the Play Games project open.
+- [x] Firebase Android API key (2026-12-01): the Play app signing SHA-1 was missing from its
+      allowed apps, so Firebase calls from Play installs were refused. It now allows the debug,
+      upload and Play app signing SHA-1s.
 - [x] First upload to internal testing (2026-11-23): 0.1.1 (101), released to the
       "Test devices" list (the two test phones). Built without a RevenueCat key, so its shop
       still uses the fake store. 0.1.2 (102) with the RevenueCat key replaced it the same day.

@@ -40,6 +40,24 @@ compiled in, but `PlayGamesSlot.Configured` is false until
 `Assets/GooglePlayGames/Resources/PlayGamesSettings.asset` carries an app ID. Until then no
 Play Games call is made, the Settings row is hidden, and the game behaves as before.
 
+## Current setup (2026-12-01)
+
+- Play Games project "Nugget Creek: Idle Gold Rush", app ID `314132189856`, linked to the
+  Firebase Cloud project `nugget-creek` (not a new Cloud project). Category Simulation, icon
+  and feature graphic uploaded, **Saved games on**. Still a draft: publish it from Play
+  Games services > Review and publish once the device test passes.
+- OAuth consent screen (Google Auth Platform in `nugget-creek`): External, **In production**,
+  app name "Nugget Creek", home/privacy/terms on yilkgames.com, scopes `games_lite` and
+  `drive.appdata` (both non-sensitive, no logo, so no verification).
+- Three Android OAuth clients, each tied to a Play Games Android credential:
+  "Play Games - Play app signing" (SHA-1 `5F:30:55:…:4E:13`, the credential used for new
+  installs), "Play Games - upload key" (`04:37:35:…:92:CE`) and "Play Games - debug key"
+  (`C9:69:0F:…:46:73`). Anti-piracy off, so sideloaded dev builds can sign in.
+- Testers: the alpha and internal tracks.
+- Unity: `NuggetCreek.Editor.PlayGamesSetup.Run` (menu *Nugget Creek > Android > Apply Play
+  Games Setup*) writes the manifest meta-data and `PlayGamesSettings.asset` from the resources
+  XML without the plugin window, also in batch mode.
+
 ## Setup checklist (after the Play Console app exists)
 
 1. Play Console > Nugget Creek > **Play Games services > Setup and management >
