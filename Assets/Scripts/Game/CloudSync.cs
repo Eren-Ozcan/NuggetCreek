@@ -92,22 +92,119 @@ namespace NuggetCreek.Game
             });
         }
 
+        // SnapshotsClient.RESOLUTION_POLICY_LONGEST_PLAYTIME, the same rule as Open.
+        const int LongestPlaytimePolicy = 1;
+
+        AndroidJavaObject snapshots;
+
+        /// <summary>
+        /// Writes through the Java snapshot API directly. The plugin hands each step's callback to
+        /// Unity's game thread, which stops while the app is in the background, so a write started
+        /// on the way out only went on at the next return, with a stale snapshot. Here open, write
+        /// and commit run on Java's threads; only the result waits for the game thread.
+        /// </summary>
         public void Write(string json, TimeSpan played, string description, Action<bool, string> done)
         {
-            Open(DataSource.ReadCacheOrNetwork, (status, metadata) =>
+            Action<bool, string> report = (ok, code) =>
+                GooglePlayGames.OurUtils.PlayGamesHelperObject.RunOnGameThread(() => done(ok, code));
+            byte[] data = Encoding.UTF8.GetBytes(json);
+            long playedMs = (long)Math.Max(0, played.TotalMilliseconds);
+            try
             {
-                if (status != SavedGameRequestStatus.Success)
+                if (snapshots == null)
                 {
-                    done(false, status.ToString());
+                    using (var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                    using (AndroidJavaObject activity = unity.GetStatic<AndroidJavaObject>("currentActivity"))
+                    using (var games = new AndroidJavaClass("com.google.android.gms.games.PlayGames"))
+                        snapshots = games.CallStatic<AndroidJavaObject>("getSnapshotsClient", activity);
+                }
+                AndroidJavaObject client = snapshots;
+                using (AndroidJavaObject open = client.Call<AndroidJavaObject>("open", CloudSave.SlotName, true,
+                           LongestPlaytimePolicy))
+                using (open.Call<AndroidJavaObject>("addOnCompleteListener",
+                           new TaskDone(task => Commit(client, task, data, playedMs, description, report),
+                               () => report(false, "java"))))
+                {
+                }
+            }
+            catch (Exception)
+            {
+                report(false, "java");
+            }
+        }
+
+        static void Commit(AndroidJavaObject client, AndroidJavaObject openTask, byte[] data, long playedMs,
+            string description, Action<bool, string> report)
+        {
+            if (!openTask.Call<bool>("isSuccessful"))
+            {
+                report(false, "InternalError");
+                return;
+            }
+            using (AndroidJavaObject result = openTask.Call<AndroidJavaObject>("getResult"))
+            {
+                if (result.Call<bool>("isConflict"))
+                {
+                    report(false, "Conflict");
                     return;
                 }
-                SavedGameMetadataUpdate update = new SavedGameMetadataUpdate.Builder()
-                    .WithUpdatedPlayedTime(played)
-                    .WithUpdatedDescription(description)
-                    .Build();
-                PlayGamesPlatform.Instance.SavedGame.CommitUpdate(metadata, update, Encoding.UTF8.GetBytes(json),
-                    (commitStatus, _) => done(commitStatus == SavedGameRequestStatus.Success, commitStatus.ToString()));
-            });
+                AndroidJavaObject snapshot = result.Call<AndroidJavaObject>("getData");
+                using (AndroidJavaObject contents = snapshot.Call<AndroidJavaObject>("getSnapshotContents"))
+                {
+                    if (!contents.Call<bool>("writeBytes", data))
+                    {
+                        using (client.Call<AndroidJavaObject>("discardAndClose", snapshot))
+                        {
+                        }
+                        report(false, "write");
+                        return;
+                    }
+                }
+                AndroidJavaObject change;
+                using (var builder =
+                       new AndroidJavaObject("com.google.android.gms.games.snapshot.SnapshotMetadataChange$Builder"))
+                {
+                    using (builder.Call<AndroidJavaObject>("setDescription", description))
+                    using (builder.Call<AndroidJavaObject>("setPlayedTimeMillis", playedMs))
+                    {
+                    }
+                    change = builder.Call<AndroidJavaObject>("build");
+                }
+                using (AndroidJavaObject commit = client.Call<AndroidJavaObject>("commitAndClose", snapshot, change))
+                using (commit.Call<AndroidJavaObject>("addOnCompleteListener",
+                           new TaskDone(task => report(task.Call<bool>("isSuccessful"), "InternalError"),
+                               () => report(false, "java"))))
+                {
+                }
+            }
+        }
+
+        /// <summary>A Task listener that runs on Java's thread, even while Unity is paused.</summary>
+        sealed class TaskDone : AndroidJavaProxy
+        {
+            readonly Action<AndroidJavaObject> callback;
+            readonly Action failed;
+
+            public TaskDone(Action<AndroidJavaObject> callback, Action failed)
+                : base("com.google.android.gms.tasks.OnCompleteListener")
+            {
+                this.callback = callback;
+                this.failed = failed;
+            }
+
+            // Called from Java: Unity API calls are not allowed here, only JNI and plain C#.
+            public void onComplete(AndroidJavaObject task)
+            {
+                try
+                {
+                    callback(task);
+                }
+                catch (Exception)
+                {
+                    // An exception must not cross back into Java; the write counts as failed.
+                    failed();
+                }
+            }
         }
 
         public void Delete(Action<bool, string> done)
