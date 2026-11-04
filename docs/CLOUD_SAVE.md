@@ -46,8 +46,9 @@ Play Games call is made, the Settings row is hidden, and the game behaves as bef
 
 - Play Games project "Nugget Creek: Idle Gold Rush", app ID `314132189856`, linked to the
   Firebase Cloud project `nugget-creek` (not a new Cloud project). Category Simulation, icon
-  and feature graphic uploaded, **Saved games on**. Still a draft: publish it from Play
-  Games services > Review and publish once the device test passes.
+  and feature graphic uploaded, **Saved games on**, description = the store short description.
+  **Published 2026-12-01** (Play Games services > Setup and management > Publishing), after the
+  device test passed; it can take a few hours to reach every player.
 - OAuth consent screen (Google Auth Platform in `nugget-creek`): External, **In production**,
   app name "Nugget Creek", home/privacy/terms on yilkgames.com, scopes `games_lite` and
   `drive.appdata` (both non-sensitive, no logo, so no verification).
