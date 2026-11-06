@@ -144,12 +144,4 @@ rounded sprites (`Ui.Panel`, `Ui.Button`); colours live only in `Palette`.
 
 ## Store / marketing assets
 
-Store listing images, feature graphic, icon and screenshots are **never committed**
-to this repo.
-
-1. Local, gitignored copy: `docs/store-assets-originals/`.
-2. Private backup: `C:\Projects\pictures\nugget-creek\` (local clone of the private
-   `Eren-Ozcan/pictures` repo). When adding or updating a store asset, put it in both
-   places, then commit and push in the `pictures` repo.
-
-Studio-wide accounts, domain and Play Console details: `C:\Projects\pictures\STUDIO.md`.
+Pictures repo folder: `C:\Projects\pictures\nugget-creek\`.
