@@ -56,7 +56,7 @@ targetSdk 36, version code, signing). Menu *Nugget Creek > Android* or
   versionCode `major*10000 + minor*100 + patch`. Every Play upload bumps at least the patch.
 
 Upload key: `android-keystore/` (gitignored), password in `android-keystore/nuggetcreek-upload.pass` or
-`NC_KEYSTORE_PASS`; backup and SHA-1 in `C:\Projects\pictures\nugget-creek\android-keystore\`.
+`NC_KEYSTORE_PASS`; backup and SHA-1 in `C:\Projects\studio-private\nugget-creek\android-keystore\`.
 Dev/measure builds stay on the debug key on purpose: a key switch on a phone needs an uninstall,
 which drops the AndroidKeyStore key that signs the save (`SaveKey`), so the save is orphaned.
 

@@ -84,7 +84,7 @@ android-keystore/
 # Local Claude Code settings
 .claude/settings.local.json
 
-# Android upload keystore and its password (backup in the private pictures repo)
+# Android upload keystore and its password (backup in the private studio-private repo)
 /android-keystore/
 
 # Firebase Unity SDK tarballs (62 MB); fetched by scripts/fetch-firebase.sh
