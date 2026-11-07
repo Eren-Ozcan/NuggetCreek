@@ -90,8 +90,8 @@ in the `DredgeView` table once he is hired; pick a clear spot the crane does not
 (private pictures repo). Without it the game runs with the greybox shapes. The source sheets and
 the cutter (`tools/cut_sprites.py`, git-excluded) are backed up in `game-art/source/`; after
 re-cutting (any cutter), run `python tools/defringe.py Assets/Resources/Sprites` once to remove
-the pale paper halo on the cut edges, then copy `Assets/Resources` back there, then commit and
-push the pictures repo.
+the pale paper halo on the cut edges, then copy `Assets/Resources` back there. Commit and
+push the pictures repo only when the user asks (offer it after the copy).
 The painted map (`Sprites/Map/`: four stacked panels plus `markers.json`, one marker per creek)
 comes from `tools/build_map.py`, which evens out the panel seams; without it `MapPanel` falls
 back to a plain list.
