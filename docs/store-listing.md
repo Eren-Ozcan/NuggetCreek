@@ -54,7 +54,7 @@ The game is English only, so the listing is English only.
     SOMETHING NEW EVERY DAY
     • The Mother Lode: a burst of gold that rewards quick hands
     • Daily jobs, a daily streak and the Daily Wash, with every reward and its odds listed
-    • The Miners Guild: level it up by playing
+    • The Prospectors' Guild: level it up by playing
     • Gear chests with their contents shown up front
 
     PLAYS WHILE YOU ARE AWAY
