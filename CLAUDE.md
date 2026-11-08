@@ -3,6 +3,13 @@
 Portrait idle gold-panning game. Unity 6000.3.25f1 (6.3 LTS), URP with the 2D Renderer.
 Android first (`com.yilkgames.nuggetcreek`), iOS second. The game itself is English only.
 
+## Vision (summary; full text in docs/VISION.md)
+Pillars, in priority order: 1) Sitting by the creek (calm, dry, weather not event) 2) Coming back is rewarded 3) A decision, not a reflex 4) Always a next creek 5) Fair money
+Never: casino look or wording, hidden-odds loot boxes, banner ads, energy system, forced ad on return, paid offline-cap extension, copying the genre reference.
+Read docs/VISION.md before designing a new feature or a pillar-related change.
+Stop and ask the user when a task conflicts with a firm item or the Never list.
+Never edit VISION.md without the user's approval; update this summary in the same step.
+
 ## Layout
 
 - `Assets/Scripts/Core/` — engine-free game logic (`NuggetCreek.Core` asmdef,
