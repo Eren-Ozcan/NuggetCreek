@@ -217,7 +217,10 @@ Notes for the form:
       (no asset declared as AI-generated) and carried the queued App content forms and the
       category (Simulation). Google Play Games on PC was turned off in Advanced settings;
       Android XR stays on (default). The 14 days count from approval and tester opt-in.
-- [ ] Before applying for production: the pre-review check flagged
+      0.1.4 (104) replaced 0.1.3 on "Alpha" on 2026-12-22 (full rollout, sent to review through
+      the API; Play Games cloud save, background upload fix, portrait feature fix, Pete's name
+      plate at large font scales). The internal track stays on 0.1.3 (103).
+- [x] Before applying for production: the pre-review check flagged
       `android.hardware.screen.portrait` as a required feature (Unity adds it to
-      portrait-only builds, so some devices cannot install). It was ignored for the closed
-      test; mark it `required="false"` in the manifest from 0.1.4 (104) on.
+      portrait-only builds, so some devices cannot install). Marked `required="false"` from
+      0.1.4 (104) on.
