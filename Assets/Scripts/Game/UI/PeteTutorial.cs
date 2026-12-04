@@ -160,6 +160,8 @@ namespace NuggetCreek.Game.UI
             namePlate = plate.rectTransform;
             Text name = Ui.Title("Name", namePlate, "OLD PETE", 34, Palette.TextLight);
             name.rectTransform.Fill(6);
+            // One line always: the plate widens with the system font scale instead (see Layout).
+            name.horizontalOverflow = HorizontalWrapMode.Overflow;
 
             // In the small panel over the river, Pete is a face inside the panel instead.
             face = Ui.Icon("Face", panel, drawing ?? Art.Portrait("old_pete_portrait"));
@@ -484,7 +486,7 @@ namespace NuggetCreek.Game.UI
             face?.gameObject.SetActive(compact);
 
             float plateLeft = compact ? textLeft - 6 : (pete != null ? PeteWidth + Margin : 40);
-            namePlate.Box(new Vector2(0, 1), new Vector2(240, 62), new Vector2(plateLeft, 30));
+            namePlate.Box(new Vector2(0, 1), new Vector2(Mathf.Round(240 * Ui.TextScale), 62), new Vector2(plateLeft, 30));
 
             float enter = Motion.EaseOutBack(Mathf.Clamp01(lessonAge / EnterSeconds));
             panel.localScale = new Vector3(1, Mathf.Lerp(0.6f, 1, enter), 1);
