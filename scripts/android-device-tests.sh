@@ -55,7 +55,9 @@ check_log() {
     local step=$1
     adb logcat -d > "$OUT/$step.log"
     local bad
-    bad=$(grep -E "FATAL EXCEPTION|ANR in $PKG|Unity *: .*(Exception|NullReference)" "$OUT/$step.log" | head -5)
+    # Stack frames of ordinary logs name Firebase.ExceptionAggregator; they are not errors.
+    bad=$(grep -E "FATAL EXCEPTION|ANR in $PKG|Unity *: .*(Exception|NullReference)" "$OUT/$step.log" \
+        | grep -v "Firebase.ExceptionAggregator" | head -5)
     if [ -n "$bad" ]; then
         fail "$step: errors in logcat ($OUT/$step.log)"
         echo "$bad" | sed 's/^/      /'
