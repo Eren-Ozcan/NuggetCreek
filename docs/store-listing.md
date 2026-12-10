@@ -200,8 +200,10 @@ Notes for the form:
       with the store fix: Remove Ads bought, a gem pack bought twice (consumed), and a
       reinstall restored Remove Ads. 0.1.3 from Play starts, loads the 15 products and
       restores Remove Ads.
-- [ ] Play Games project and cloud save test (`docs/CLOUD_SAVE.md`). Project, OAuth, credentials
-      and Unity setup done 2026-12-01; device test and publishing the Play Games project open.
+- [x] Play Games project and cloud save test (`docs/CLOUD_SAVE.md`). Project, OAuth, credentials
+      and Unity setup done 2026-12-01; device test passed and the Play Games project was
+      published the same day (Console check 2026-12-23: "Yayınlandı", Saved games on, three
+      Android credentials published). The two-phone conflict check is still open.
 - [x] Firebase Android API key (2026-12-01): the Play app signing SHA-1 was missing from its
       allowed apps, so Firebase calls from Play installs were refused. It now allows the debug,
       upload and Play app signing SHA-1s.
