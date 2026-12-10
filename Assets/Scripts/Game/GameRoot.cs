@@ -486,7 +486,7 @@ namespace NuggetCreek.Game
                         offlineModal.ShowChecking(result);
                     break;
                 default:
-                    // TODO: log clock_tamper once analytics exists (design doc 13.4).
+                    // GameSession.EvaluateOffline has already sent clock_tamper (design doc 13.4).
                     Debug.LogWarning($"Offline earnings rejected: {result.Status}");
                     returnPending = false;
                     break;
