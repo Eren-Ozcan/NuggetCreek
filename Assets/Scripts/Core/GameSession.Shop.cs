@@ -164,7 +164,7 @@ namespace NuggetCreek.Core
             for (int i = 0; i < item.GearCards; i++)
             {
                 Rarity rarity = RollRarity(Config.ChestCardOdds, 0, random.NextDouble());
-                result.Cards.Add(GrantGearCard(PickGear(rarity, random.NextDouble())));
+                result.Cards.Add(GrantGearCard(PickGear(rarity, random.NextDouble()), "pack"));
             }
             if (item.BoostMultiplier > 1 && item.BoostHours > 0)
             {

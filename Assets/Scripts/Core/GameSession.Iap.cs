@@ -34,17 +34,23 @@ namespace NuggetCreek.Core
 
         /// <summary>
         /// Brings back what the store says the player owns for good: Remove Ads and the
-        /// premium gear slot. Consumables are never restored.
+        /// premium gear slot. Consumables are never restored, but what they cost still counts
+        /// toward turning ads off (design doc 8.3).
         /// </summary>
+        /// <param name="ownedIds">Every purchase the store knows; a consumable bought twice is listed twice.</param>
         /// <returns>True when anything changed.</returns>
         public bool RestoreOwned(IEnumerable<string> ownedIds)
         {
             bool changed = false;
+            int purchases = 0;
+            long cents = 0;
             foreach (string id in ownedIds ?? Array.Empty<string>())
             {
                 ShopItem item = ShopCatalog.Find(id);
                 if (item == null)
                     continue;
+                purchases++;
+                cents += item.PriceCents;
                 if (item.Kind == ShopKind.RemoveAds && !Progress.AdsRemoved)
                 {
                     Progress.AdsRemoved = true;
@@ -57,6 +63,19 @@ namespace NuggetCreek.Core
                     Progress.FourthGearSlotOwned = true;
                     changed = true;
                 }
+            }
+            if (cents > Progress.SpentCents)
+            {
+                Progress.SpentCents = cents;
+                Progress.Purchases = Math.Max(Progress.Purchases, purchases);
+                changed = true;
+            }
+            if (!Progress.AdsRemoved && Progress.SpentCents >= Config.RemoveAdsThresholdCents)
+            {
+                Progress.AdsRemoved = true;
+                Progress.AdsRemovedNoticePending = true;
+                Emit("ads_removed", ("path", "restore"));
+                changed = true;
             }
             return changed;
         }

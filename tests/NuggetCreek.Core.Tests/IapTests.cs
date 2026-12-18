@@ -100,6 +100,20 @@ namespace NuggetCreek.Core.Tests
         }
 
         [Test]
+        public void RestoreCountsPastSpendTowardTurningAdsOff()
+        {
+            Assert.That(session.RestoreOwned(new[] { "nc.gems.pouch" }), Is.True);
+            Assert.That(session.Progress.AdsRemoved, Is.False, "one small pack is under the threshold");
+            Assert.That(session.Progress.SpentCents, Is.EqualTo(Item("nc.gems.pouch").PriceCents));
+
+            Assert.That(session.RestoreOwned(new[] { "nc.gems.pouch", "nc.gems.pouch" }), Is.True);
+            Assert.That(session.Progress.AdsRemoved, Is.True, "bought twice, listed twice");
+            Assert.That(session.Progress.Gems, Is.Zero);
+            Assert.That(session.RestoreOwned(new[] { "nc.gems.pouch", "nc.gems.pouch" }), Is.False, "nothing new");
+            Assert.That(session.RestoreOwned(null), Is.False, "the store could not be reached");
+        }
+
+        [Test]
         public void OldSavesWithSpendCountAsPayers()
         {
             var progress = new PlayerProgress { SpentCents = 499 };
