@@ -46,6 +46,22 @@ namespace NuggetCreek.Core.Tests
         }
 
         [Test]
+        public void DailyReminderWaitsForTheNextGameDayOnceTodaysWashIsUsed()
+        {
+            NotificationContext c = Context(At(1, 8));
+            c.DailyFreshAt = At(2, 4);
+            Assert.That(NotificationPlanner.Plan(c).First(p => p.Kind == NotificationKind.DailyReady).FireAt, Is.EqualTo(At(2, 19)));
+        }
+
+        [Test]
+        public void CapTextKeepsTheHalfHour()
+        {
+            NotificationContext c = Context(At(1, 12), capHours: 2.5);
+            c.Sent[(int)NotificationKind.CapFull] = 1;
+            Assert.That(NotificationPlanner.Plan(c)[0].Text, Does.Contain("stopped at 2.5h"));
+        }
+
+        [Test]
         public void QuietHoursMoveToHalfPastNine()
         {
             Assert.That(NotificationPlanner.OutOfQuietHours(At(1, 23, 10)), Is.EqualTo(At(2, 9, 30)));

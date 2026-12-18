@@ -45,6 +45,8 @@ namespace NuggetCreek.Core
         /// <summary>Formatted Dollars the full pan holds.</summary>
         public string CapAmount;
         public bool DailyUnlocked;
+        /// <summary>Earliest moment the Daily has something new; null when it already has.</summary>
+        public DateTimeOffset? DailyFreshAt;
         /// <summary>Local hour the player usually plays (0-23).</summary>
         public int PlayerHour;
         /// <summary>Cap and daily reminders are off after three ignored ones (10.1.1 rule 7).</summary>
@@ -111,7 +113,10 @@ namespace NuggetCreek.Core
                     wanted.Add((NotificationKind.CapFull, c.Now.AddSeconds(c.CapSeconds)));
                 if (c.DailyUnlocked)
                 {
-                    DateTimeOffset daily = AtHourOnOrAfter(c.Now.AddHours(6), c.PlayerHour);
+                    DateTimeOffset earliest = c.Now.AddHours(6);
+                    if (c.DailyFreshAt > earliest)
+                        earliest = c.DailyFreshAt.Value;
+                    DateTimeOffset daily = AtHourOnOrAfter(earliest, c.PlayerHour);
                     wanted.Add((NotificationKind.DailyReady, daily));
                     wanted.Add((NotificationKind.DailyReadyAgain, daily.AddDays(1)));
                 }
@@ -191,7 +196,7 @@ namespace NuggetCreek.Core
 
         static string Fill(string text, NotificationContext c) => text
             .Replace("{amount}", c.CapAmount ?? "")
-            .Replace("{cap}", Math.Round(c.CapSeconds / 3600).ToString(System.Globalization.CultureInfo.InvariantCulture))
+            .Replace("{cap}", (c.CapSeconds / 3600).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))
             .Replace("{creek}", c.CreekName ?? "the creek");
     }
 }

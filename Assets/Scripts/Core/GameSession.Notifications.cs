@@ -57,6 +57,7 @@ namespace NuggetCreek.Core
                 CapSeconds = OfflineCapSeconds,
                 CapAmount = NumberFormat.Dollars(OfflineRate * OfflineCapSeconds),
                 DailyUnlocked = IsUnlocked(Feature.Daily),
+                DailyFreshAt = DailyFreshAt(now),
                 PlayerHour = PlayerHour,
                 ShortTermMuted = nowUtc < Progress.NotifMutedUntilUtc,
                 CreekName = GameCatalog.RegionNames[Progress.RegionIndex],
@@ -71,6 +72,15 @@ namespace NuggetCreek.Core
                 Progress.NotifPendingUtc[i] = plan[i].FireAt.ToUnixTimeMilliseconds() / 1000.0;
             }
             return plan;
+        }
+
+        /// <summary>The next game day once today's free wash is used: "ready" must be true (10.1.1 rule 1).</summary>
+        DateTimeOffset? DailyFreshAt(DateTimeOffset now)
+        {
+            if (!DayKnown || !Progress.FreeWashUsed)
+                return null;
+            DateTimeOffset rollover = new DateTimeOffset(now.Date, now.Offset).AddHours(Config.DailyRolloverHour);
+            return rollover > now ? rollover : rollover.AddDays(1);
         }
 
         /// <summary>
