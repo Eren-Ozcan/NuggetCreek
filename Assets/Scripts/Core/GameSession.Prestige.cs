@@ -51,6 +51,8 @@ namespace NuggetCreek.Core
             // Every unbeaten boss comes once more in the new claim (design doc 3.4.1).
             Progress.BossesMet = 0;
             Progress.CatchesTowardBoss = 0;
+            // One still on the water belongs to the old claim; left there it would count as met.
+            DropBossFloater();
             Array.Clear(Progress.UpgradeLevels, 0, Progress.UpgradeLevels.Length);
             Progress.WallsHit = 0;
             Progress.ClaimOfferSent = false;

@@ -170,6 +170,14 @@ namespace NuggetCreek.Core
             return true;
         }
 
+        void DropBossFloater()
+        {
+            bossOnWater = -1;
+            CaughtBoss = -1;
+            if (FloaterOnWater == FloaterKind.Boss)
+                EndFloater();
+        }
+
         void EndFloater()
         {
             FloaterOnWater = null;

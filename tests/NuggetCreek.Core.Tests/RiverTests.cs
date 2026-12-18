@@ -121,6 +121,18 @@ namespace NuggetCreek.Core.Tests
         }
 
         [Test]
+        public void ANewClaimDropsTheBossStillOnTheWater()
+        {
+            GameSession session = NewSession(new PlayerProgress { ChestsOpened = 1, RegionsUnlocked = 3, RegionIndex = 2, TotalEarned = 2e15 });
+            Catch(session, config.BossAfterCatches);
+            Assert.That(session.LaunchFloater(), Is.EqualTo(FloaterKind.Boss));
+            Assert.That(session.Rebirth(), Is.True);
+            Assert.That(session.FloaterOnWater, Is.Null);
+            Assert.That(session.MissFloater(), Is.False);
+            Assert.That(session.HasMetBoss(0), Is.False, "the new claim still has creek 1's boss");
+        }
+
+        [Test]
         public void EachBossFloatsInOnceAClaimEvenWhenMissed()
         {
             GameSession session = NewSession(new PlayerProgress { ChestsOpened = 1, RegionsUnlocked = 3, RegionIndex = 2 });
