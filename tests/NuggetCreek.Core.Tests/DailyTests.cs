@@ -104,6 +104,16 @@ namespace NuggetCreek.Core.Tests
         }
 
         [Test]
+        public void AStreakBackAtDayOneOffersNoRescue()
+        {
+            // Day 30 was claimed, so the calendar starts over; missing a day then loses nothing.
+            GameSession session = NewSession(new PlayerProgress { ManualCollected = 100, StreakIndex = 0, LastStreakClaimDay = 10, CurrentDay = 10 });
+            session.UpdateDay(12);
+            Assert.That(session.CanClaimStreak, Is.True);
+            Assert.That(session.CanRescueStreak, Is.False);
+        }
+
+        [Test]
         public void TwoMissedDaysStartOverWithoutRescue()
         {
             GameSession session = NewSession(new PlayerProgress { ManualCollected = 100, StreakIndex = 6, LastStreakClaimDay = 10, CurrentDay = 10 });
@@ -133,6 +143,25 @@ namespace NuggetCreek.Core.Tests
             var kinds = Enumerable.Range(0, 3).Select(a.JobKind).ToArray();
             Assert.That(kinds.Distinct().Count(), Is.EqualTo(3));
             Assert.That(Enumerable.Range(0, 3).Select(b.JobKind), Is.EqualTo(kinds));
+        }
+
+        [Test]
+        public void JobsNothingCanMoveAreNeverDrawn()
+        {
+            var progress = new PlayerProgress { ManualCollected = 100 };
+            for (int i = 0; i < progress.UpgradeLevels.Length; i++)
+                progress.UpgradeLevels[i] = GameCatalog.Upgrades[i].MaxLevel;
+            for (int i = 0; i < progress.GearLevels.Length; i++)
+                progress.GearLevels[i] = GameCatalog.GearMaxLevel;
+            GameSession session = NewSession(progress);
+            Assert.That(session.IsNextTierUnlocked, Is.False, "nothing new to buy either");
+            for (int day = 1; day <= 200; day++)
+            {
+                session.UpdateDay(day);
+                var kinds = Enumerable.Range(0, 3).Select(session.JobKind).ToArray();
+                Assert.That(kinds, Does.Not.Contain(DailyJobKind.UpgradesBought).And.Not.Contain(DailyJobKind.GearLevels), $"day {day}");
+                Assert.That(kinds.Distinct().Count(), Is.EqualTo(3));
+            }
         }
 
         [Test]

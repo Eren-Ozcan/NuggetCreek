@@ -67,8 +67,9 @@ namespace NuggetCreek.Core
                 {
                     if (Progress.StreakIndex > 0)
                         Emit("daily_streak_reset", ("lost_day", Progress.StreakIndex + 1));
-                    // One missed day can be bought back with an ad; more starts over.
-                    Progress.RescueStreakIndex = gap == 2 ? Progress.StreakIndex : -1;
+                    // One missed day can be bought back with an ad; more starts over. A streak
+                    // back at day 1 has nothing to save.
+                    Progress.RescueStreakIndex = gap == 2 && Progress.StreakIndex > 0 ? Progress.StreakIndex : -1;
                     Progress.StreakIndex = 0;
                 }
             }
@@ -76,7 +77,8 @@ namespace NuggetCreek.Core
             var dayRandom = new Random((int)(today % int.MaxValue));
             var kinds = new List<int>();
             for (int i = 0; i < Config.DailyJobTargets.Length; i++)
-                kinds.Add(i);
+                if (JobPossible((DailyJobKind)i))
+                    kinds.Add(i);
             for (int slot = 0; slot < Progress.JobKinds.Length; slot++)
             {
                 int pick = dayRandom.Next(kinds.Count);
@@ -92,6 +94,26 @@ namespace NuggetCreek.Core
             Progress.ExtraShiftsToday = 0;
             StartDayOffers();
             return true;
+        }
+
+        /// <summary>False for a job nothing in the game can move any more, so its Gems stay in reach.</summary>
+        bool JobPossible(DailyJobKind kind)
+        {
+            switch (kind)
+            {
+                case DailyJobKind.UpgradesBought:
+                    int left = 0;
+                    for (int i = 0; i < GameCatalog.Upgrades.Count; i++)
+                        if (IsUpgradeUnlocked(i))
+                            left += GameCatalog.Upgrades[i].MaxLevel - Progress.UpgradeLevels[i];
+                    return left >= Config.DailyJobTargets[(int)kind] || IsNextTierUnlocked;
+                case DailyJobKind.GearLevels:
+                    return Array.Exists(Progress.GearLevels, level => level < GameCatalog.GearMaxLevel);
+                case DailyJobKind.CollectionStars:
+                    return TotalStars < MaxStars;
+                default:
+                    return true;
+            }
         }
 
         // --- Login streak ---
