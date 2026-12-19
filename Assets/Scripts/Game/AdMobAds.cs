@@ -21,6 +21,8 @@ namespace NuggetCreek.Game
         const string TestInterstitialUnit = "ca-app-pub-3940256099942544/1033173712";
 
         const float MaxRetrySeconds = 64;
+        const float FirstConsentRetrySeconds = 15;
+        const float MaxConsentRetrySeconds = 240;
         const string DebugEeaKey = "nc_debug_eea";
 
         /// <summary>
@@ -48,6 +50,10 @@ namespace NuggetCreek.Game
         readonly Slot<InterstitialAd> interstitial = new Slot<InterstitialAd>("interstitial", AdUnits.Interstitial, TestInterstitialUnit);
 
         bool initialized;
+        DataAudience audience;
+        bool consentRunning;
+        float consentRetryIn = -1;
+        float consentWait = FirstConsentRetrySeconds;
         bool rewardEarned;
         string placement;
         Action<bool> rewardedDone;
@@ -96,6 +102,17 @@ namespace NuggetCreek.Game
             // A returning player who already answered can load ads while the form info refreshes.
             if (ConsentInformation.CanRequestAds())
                 Initialize();
+            this.audience = audience;
+            RequestConsent();
+        }
+
+        /// <summary>
+        /// Asks for the consent state and shows the form if one is due. Tried again while ads
+        /// cannot start, so a first launch without a connection is not ad-free until a restart.
+        /// </summary>
+        void RequestConsent()
+        {
+            consentRunning = true;
             // UMP answers on its own thread; everything after it runs on Unity's.
             var request = new ConsentRequestParameters { TagForUnderAgeOfConsent = audience.UnderAgeOfConsent };
             if (DebugEea)
@@ -114,8 +131,11 @@ namespace NuggetCreek.Game
                         Debug.LogWarning("Consent form failed: " + formError.Message);
                     Debug.Log($"[Ads] consent {ConsentInformation.ConsentStatus}, can request {ConsentInformation.CanRequestAds()}");
                     ConsentResolved?.Invoke(ReadTcfConsent());
+                    consentRunning = false;
                     if (ConsentInformation.CanRequestAds())
                         Initialize();
+                    else
+                        consentRetryIn = consentWait;
                 }));
             }));
         }
@@ -302,11 +322,26 @@ namespace NuggetCreek.Game
         public void Tick(float deltaSeconds)
         {
             if (!initialized)
+            {
+                TickConsentRetry(deltaSeconds);
                 return;
+            }
             if (rewarded.TickRetry(deltaSeconds))
                 LoadRewarded();
             if (interstitial.TickRetry(deltaSeconds))
                 LoadInterstitial();
+        }
+
+        void TickConsentRetry(float deltaSeconds)
+        {
+            if (consentRunning || consentRetryIn < 0 || !IsOnline)
+                return;
+            consentRetryIn -= deltaSeconds;
+            if (consentRetryIn >= 0)
+                return;
+            consentRetryIn = -1;
+            consentWait = Mathf.Min(MaxConsentRetrySeconds, consentWait * 2);
+            RequestConsent();
         }
 
         void LogImpression<T>(ResponseInfo info, Slot<T> slot, AdValue value, string where) where T : class
