@@ -700,7 +700,15 @@ namespace NuggetCreek.Game
             notifications.CancelAll();
             FirebaseServices.DeleteData();
             admob?.ResetConsent();
-            cloud.Delete();
+            try
+            {
+                cloud.Delete();
+            }
+            catch (Exception e)
+            {
+                // The deletion is remembered and finished at the next sign-in; this phone's data goes now.
+                Debug.LogWarning("Cloud delete failed: " + e.Message);
+            }
             ResetGame();
         }
 

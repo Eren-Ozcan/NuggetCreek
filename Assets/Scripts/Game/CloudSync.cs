@@ -68,8 +68,15 @@ namespace NuggetCreek.Game
 
         static void Open(DataSource source, Action<SavedGameRequestStatus, ISavedGameMetadata> done)
         {
+            ISavedGameClient saves = PlayGamesPlatform.Instance.SavedGame;
+            // No client before a sign-in.
+            if (saves == null)
+            {
+                done(SavedGameRequestStatus.AuthenticationError, null);
+                return;
+            }
             // Play time only grows, so the longer copy is the one further along.
-            PlayGamesPlatform.Instance.SavedGame.OpenWithAutomaticConflictResolution(CloudSave.SlotName, source,
+            saves.OpenWithAutomaticConflictResolution(CloudSave.SlotName, source,
                 ConflictResolutionStrategy.UseLongestPlaytime, done);
         }
 
