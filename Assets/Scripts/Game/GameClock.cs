@@ -17,6 +17,7 @@ namespace NuggetCreek.Game
     {
         const string TimeUrl = "https://www.google.com/generate_204";
         const float RetrySeconds = 15;
+        const double MaxRoundTripSeconds = 10;
 
         /// <summary>Trusted UTC minus monotonic seconds; null until a time response arrives.</summary>
         double? trustedOffset;
@@ -41,6 +42,31 @@ namespace NuggetCreek.Game
             }
         }
 
+        static int? bootCount;
+
+        /// <summary>How often the device has booted (Settings.Global.BOOT_COUNT); 0 when not known.</summary>
+        public static int BootCount => bootCount ??= ReadBootCount();
+
+        static int ReadBootCount()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            try
+            {
+                using (var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (AndroidJavaObject activity = unity.GetStatic<AndroidJavaObject>("currentActivity"))
+                using (AndroidJavaObject resolver = activity.Call<AndroidJavaObject>("getContentResolver"))
+                using (var settings = new AndroidJavaClass("android.provider.Settings$Global"))
+                    return settings.CallStatic<int>("getInt", resolver, "boot_count", 0);
+            }
+            catch (Exception)
+            {
+                return 0;
+            }
+#else
+            return 0;
+#endif
+        }
+
         /// <summary>Trusted UTC at a given monotonic reading, if known.</summary>
         public double? TrustedUtcAt(double monotonicSeconds) => trustedOffset + monotonicSeconds;
 
@@ -48,6 +74,19 @@ namespace NuggetCreek.Game
 
         /// <summary>Best UTC for saving last-seen: trusted when known, device otherwise.</summary>
         public double BestNowUtc => TrustedNowUtc ?? DeviceUtc;
+
+        /// <summary>
+        /// Moves the last leave in time on every clock at once. Forward by time spent back in the
+        /// game, so a haul still waiting to be claimed counts only the time really away.
+        /// </summary>
+        public static void ShiftLeave(PlayerProgress progress, double seconds)
+        {
+            if (progress.LastSeenUtc <= 0)
+                return;
+            progress.LastSeenUtc += seconds;
+            progress.LastDeviceUtc += seconds;
+            progress.LastMonotonicSeconds += seconds;
+        }
 
         /// <summary>Records when the player leaves.</summary>
         public void StampLeave(PlayerProgress progress)
@@ -58,6 +97,7 @@ namespace NuggetCreek.Game
             progress.LastDeviceUtc = device;
             progress.LastMonotonicSeconds = monotonic;
             progress.LastBootUtc = device - monotonic;
+            progress.LastBootCount = BootCount;
         }
 
         /// <summary>
@@ -75,9 +115,7 @@ namespace NuggetCreek.Game
                 DeviceNowUtc = deviceNow,
                 LastMonotonicSeconds = progress.LastMonotonicSeconds,
                 MonotonicNowSeconds = monotonicNow,
-                // A forward clock change also moves the boot estimate; that case falls back
-                // to trusted time for the payout, so it is still safe.
-                SameBoot = Math.Abs(bootNow - progress.LastBootUtc) < 5,
+                SameBoot = OfflineClockInput.IsSameBoot(progress.LastBootCount, BootCount, progress.LastBootUtc, bootNow),
             };
         }
 
@@ -93,6 +131,9 @@ namespace NuggetCreek.Game
                     double receivedAt = MonotonicSeconds;
 
                     string date = request.result == UnityWebRequest.Result.Success ? request.GetResponseHeader("Date") : null;
+                    // A slow answer (the app slept mid-request) says little about the time now.
+                    if (receivedAt - sentAt > MaxRoundTripSeconds)
+                        date = null;
                     if (date != null && DateTimeOffset.TryParseExact(date, "r", CultureInfo.InvariantCulture,
                             DateTimeStyles.AssumeUniversal, out DateTimeOffset serverTime))
                     {

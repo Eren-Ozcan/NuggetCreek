@@ -1447,7 +1447,7 @@ namespace NuggetCreek.Game
             if (returnPending || offlineModal.HasUnclaimed)
                 return;
             clock.StampLeave(session.Progress);
-            session.Progress.LastSeenUtc -= 2 * 3600;
+            GameClock.ShiftLeave(session.Progress, -2 * 3600);
             ads.Load();
             BeginReturn();
         }

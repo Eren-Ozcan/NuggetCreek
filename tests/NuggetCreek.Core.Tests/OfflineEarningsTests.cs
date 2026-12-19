@@ -73,6 +73,29 @@ namespace NuggetCreek.Core.Tests
         }
 
         [Test]
+        public void LeaveStampedOnAClockSetBack_PaysOnlyTheRealAbsence()
+        {
+            // Left offline with the clock 24 h back, away one minute, back online.
+            OfflineClockInput clock = Away(60);
+            clock.LastSeenUtc -= 24 * Hour;
+            clock.LastDeviceUtc -= 24 * Hour;
+            clock.DeviceNowUtc -= 24 * Hour;
+            OfflineResult r = offline.Evaluate(clock, 6 * Hour, 1);
+            Assert.That(r.Status, Is.EqualTo(OfflineStatus.Credited));
+            Assert.That(r.CreditedSeconds, Is.EqualTo(60).Within(1e-6));
+        }
+
+        [Test]
+        public void ClockChangeKeepsTheSameBootWhenTheBootCountIsKnown()
+        {
+            Assert.That(OfflineClockInput.IsSameBoot(7, 7, 1000, 1000 + 5 * Hour), Is.True);
+            Assert.That(OfflineClockInput.IsSameBoot(7, 8, 1000, 1000), Is.False);
+            // An older save, or a device without the counter: judged on the boot time.
+            Assert.That(OfflineClockInput.IsSameBoot(0, 8, 1000, 1002), Is.True);
+            Assert.That(OfflineClockInput.IsSameBoot(0, 0, 1000, 1000 + Hour), Is.False);
+        }
+
+        [Test]
         public void SmallDrift_WithinTolerance_IsAccepted()
         {
             OfflineResult r = offline.Evaluate(Away(600, deviceJump: 90), Hour, 1);

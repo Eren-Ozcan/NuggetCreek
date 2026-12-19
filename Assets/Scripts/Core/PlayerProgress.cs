@@ -287,6 +287,9 @@ namespace NuggetCreek.Core
         /// <summary>Device boot time (device UTC minus monotonic) at save; detects reboots.</summary>
         public double LastBootUtc;
 
+        /// <summary>The device's own count of its boots at save; 0 when it is not known.</summary>
+        public int LastBootCount;
+
         // --- Privacy and settings (design doc 14.2, 14.3) ---
 
         public AgeBand AgeBand;

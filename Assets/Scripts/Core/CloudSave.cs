@@ -76,6 +76,7 @@ namespace NuggetCreek.Core
         {
             restored.LastMonotonicSeconds = 0;
             restored.LastBootUtc = 0;
+            restored.LastBootCount = 0;
             restored.NotifPendingKinds = new int[0];
             restored.NotifPendingUtc = new double[0];
         }

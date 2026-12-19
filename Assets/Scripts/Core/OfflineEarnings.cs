@@ -37,6 +37,14 @@ namespace NuggetCreek.Core
 
         /// <summary>False when the device rebooted in between; monotonic readings are then incomparable.</summary>
         public bool SameBoot;
+
+        /// <summary>
+        /// Whether both readings come from one boot. The device's boot count settles it; the boot
+        /// time derived from the wall clock is only a fallback, because it moves with the very
+        /// clock change the tamper check looks for.
+        /// </summary>
+        public static bool IsSameBoot(int lastBootCount, int bootCount, double lastBootUtc, double bootUtc) =>
+            lastBootCount > 0 && bootCount > 0 ? lastBootCount == bootCount : Math.Abs(bootUtc - lastBootUtc) < 5;
     }
 
     public readonly struct OfflineResult
@@ -83,6 +91,14 @@ namespace NuggetCreek.Core
             double elapsed = now - clock.LastSeenUtc;
             if (elapsed < 0)
                 return new OfflineResult(OfflineStatus.RejectedClockBackwards, 0, 0, BigNumber.Zero, false);
+            // Without a reboot the monotonic clock knows how long the player was really away. A
+            // leave stamped offline on a clock set back would otherwise pay the whole false gap.
+            if (clock.SameBoot)
+            {
+                double measured = Math.Max(0, clock.MonotonicNowSeconds - clock.LastMonotonicSeconds);
+                if (elapsed > measured + config.ClockTamperToleranceSeconds)
+                    elapsed = measured;
+            }
 
             double cap = Math.Max(0, capSeconds);
             double credited = Math.Min(elapsed, cap);

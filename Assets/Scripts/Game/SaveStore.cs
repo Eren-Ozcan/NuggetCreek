@@ -125,6 +125,7 @@ namespace NuggetCreek.Game
             public double lastDeviceUtc;
             public double lastMonotonicSeconds;
             public double lastBootUtc;
+            public int lastBootCount;
             public int ageBand;
             public int termsAccepted;
             // Saves from before the setting keep vibration on.
@@ -281,6 +282,7 @@ namespace NuggetCreek.Game
                 LastDeviceUtc = data.lastDeviceUtc,
                 LastMonotonicSeconds = data.lastMonotonicSeconds,
                 LastBootUtc = data.lastBootUtc,
+                LastBootCount = data.lastBootCount,
                 AgeBand = (AgeBand)data.ageBand,
                 TermsAccepted = data.termsAccepted,
                 Vibration = (VibrationMode)data.vibration,
@@ -403,6 +405,7 @@ namespace NuggetCreek.Game
                 lastDeviceUtc = progress.LastDeviceUtc,
                 lastMonotonicSeconds = progress.LastMonotonicSeconds,
                 lastBootUtc = progress.LastBootUtc,
+                lastBootCount = progress.LastBootCount,
                 ageBand = (int)progress.AgeBand,
                 termsAccepted = progress.TermsAccepted,
                 vibration = (int)progress.Vibration,
