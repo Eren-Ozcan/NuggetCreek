@@ -40,7 +40,7 @@ namespace NuggetCreek.Game
 #if UNITY_ANDROID && !UNITY_EDITOR
             try
             {
-                current = LoadOrCreate();
+                current = LoadWithRetries();
             }
             catch (Exception e)
             {
@@ -65,6 +65,22 @@ namespace NuggetCreek.Game
         }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
+        /// <summary>The Keystore service now and then fails right after a boot and works a moment later.</summary>
+        static byte[] LoadWithRetries()
+        {
+            for (int attempt = 1; ; attempt++)
+            {
+                try
+                {
+                    return LoadOrCreate();
+                }
+                catch (Exception) when (attempt < 4)
+                {
+                    System.Threading.Thread.Sleep(60 * attempt);
+                }
+            }
+        }
+
         static byte[] LoadOrCreate()
         {
             using (var keystore = new AndroidJavaClass("com.yilkgames.nuggetcreek.SaveKeystore"))

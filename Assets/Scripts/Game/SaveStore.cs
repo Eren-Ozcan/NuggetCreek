@@ -13,6 +13,9 @@ namespace NuggetCreek.Game
     {
         const string Key = "nc_save";
 
+        /// <summary>A save this launch could not read because the Keystore failed; tried again on later launches.</summary>
+        const string UnreadKey = "nc_save_unread";
+
         /// <summary>
         /// What went wrong on the last load, as save_error (stage, code); null when nothing did.
         /// The load runs before analytics exists, so GameRoot sends it afterwards.
@@ -145,10 +148,16 @@ namespace NuggetCreek.Game
         {
             LoadIssue = SaveKey.Failure != null ? ("keystore", SaveKey.Failure) : ((string, string)?)null;
             string text = PlayerPrefs.GetString(Key, null);
+            PlayerProgress recovered = TakeUnread();
             if (string.IsNullOrEmpty(text))
-                return new PlayerProgress();
+                return recovered ?? new PlayerProgress();
             if (!TryUnwrap(text, out string json))
             {
+                if (recovered != null)
+                    return recovered;
+                // The next autosave writes over it, so the save the missing key signed is put aside.
+                if (SaveKey.Failure != null && !PlayerPrefs.HasKey(UnreadKey))
+                    PlayerPrefs.SetString(UnreadKey, text);
                 Debug.LogWarning("Save signature mismatch; starting a fresh game.");
                 LoadIssue = ("load", "signature");
                 return new PlayerProgress();
@@ -160,8 +169,30 @@ namespace NuggetCreek.Game
                 // Signed but unreadable: only a bug writes this, and nothing in it can be trusted.
                 Debug.LogWarning("Save is not valid JSON; starting a fresh game.");
                 LoadIssue = ("load", "parse");
-                return new PlayerProgress();
+                return recovered ?? new PlayerProgress();
             }
+            return recovered != null && CloudSave.Compare(recovered, progress) > 0 ? recovered : progress;
+        }
+
+        /// <summary>The save put aside while the Keystore was down, once its key works again; else null.</summary>
+        static PlayerProgress TakeUnread()
+        {
+            string text = PlayerPrefs.GetString(UnreadKey, null);
+            if (string.IsNullOrEmpty(text) || !SaveEnvelope.TryUnwrap(text, SaveKey.Current(), out string json))
+                return null;
+            PlayerProgress progress = FromJson(json);
+            // Written back under the main key first, so it is never in neither place.
+            if (progress != null)
+            {
+                string current = PlayerPrefs.GetString(Key, null);
+                PlayerProgress now = !string.IsNullOrEmpty(current) && TryUnwrap(current, out string nowJson) ? FromJson(nowJson) : null;
+                if (now != null && CloudSave.Compare(progress, now) <= 0)
+                    progress = null;
+                else
+                    PlayerPrefs.SetString(Key, text);
+            }
+            PlayerPrefs.DeleteKey(UnreadKey);
+            PlayerPrefs.Save();
             return progress;
         }
 
@@ -419,6 +450,7 @@ namespace NuggetCreek.Game
         public static void Delete()
         {
             PlayerPrefs.DeleteKey(Key);
+            PlayerPrefs.DeleteKey(UnreadKey);
             PlayerPrefs.Save();
         }
 
