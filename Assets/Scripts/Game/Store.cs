@@ -42,7 +42,7 @@ namespace NuggetCreek.Game
 
         void Purchase(ShopItem item, Action<StoreResult> onFinished);
 
-        /// <summary>Asks the store what the player owns; reports product ids.</summary>
+        /// <summary>Asks the store what the player bought; reports one product id per purchase, or null when it could not be reached.</summary>
         void Restore(Action<IReadOnlyList<string>> onOwned);
 
         void Tick(float deltaSeconds);

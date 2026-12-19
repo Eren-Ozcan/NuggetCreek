@@ -354,6 +354,8 @@ namespace NuggetCreek.Game.UI
                 if (!outcome.Paid)
                 {
                     session.FailPurchase(item, outcome.Reason);
+                    result.SetText(FailureText(outcome.Reason));
+                    Refresh();
                     return;
                 }
                 PurchaseResult granted = session.GrantPurchase(item, outcome.TransactionId, outcome.PriceLocal, outcome.Currency);
@@ -366,13 +368,23 @@ namespace NuggetCreek.Game.UI
             Refresh();
         }
 
+        /// <summary>What the player reads when nothing was granted; closing the sheet needs no comment.</summary>
+        static string FailureText(string reason)
+        {
+            if (reason == "cancelled")
+                return "";
+            if (reason != null && reason.IndexOf("pending", StringComparison.OrdinalIgnoreCase) >= 0)
+                return "Payment pending. It arrives here once it clears.";
+            return "The store did not answer. Try again in a moment.";
+        }
+
         /// <summary>Brings back Remove Ads and the gear slot after a reinstall (8.3).</summary>
         void RestorePurchases()
         {
             store.Restore(owned =>
             {
                 bool changed = session.RestoreOwned(owned);
-                result.SetText(changed ? "Restored." : "Nothing to restore.");
+                result.SetText(owned == null ? "Could not reach the store. Try again." : changed ? "Restored." : "Nothing to restore.");
                 if (changed)
                     Purchased?.Invoke();
                 Refresh();

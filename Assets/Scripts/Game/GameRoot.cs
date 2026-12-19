@@ -364,12 +364,19 @@ namespace NuggetCreek.Game
             {
                 var real = new RevenueCatStore(gameObject, RevenueCatKeys.Google);
                 // A reinstall brings Remove Ads and the gear slot back without a button press.
-                real.Restore(owned =>
+                real.AutoRestored = owned =>
                 {
                     if (session.RestoreOwned(owned))
                         Save();
                     ReportPayer();
-                });
+                };
+                // Paid, but the game closed before the answer came.
+                real.Recovered = (item, transaction) =>
+                {
+                    session.GrantPurchase(item, transaction);
+                    ReportPayer();
+                    Save();
+                };
                 return real;
             }
 #endif
