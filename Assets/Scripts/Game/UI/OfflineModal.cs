@@ -28,6 +28,11 @@ namespace NuggetCreek.Game.UI
         readonly Text capLabel;
         readonly RectTransform capFill;
 
+        const float CardWidth = 940;
+        /// <summary>With the Train Amos row, without it, and with only a line of text.</summary>
+        const float CappedHeight = 1230;
+        const float PlainHeight = 1060;
+        const float WaitingHeight = 560;
         const float PopSeconds = 0.35f;
         const float CountSeconds = 0.9f;
         float shownAt = -1;
@@ -50,6 +55,9 @@ namespace NuggetCreek.Game.UI
 
         public event Action Claimed;
 
+        /// <summary>OK on "Your haul is waiting": the player goes on playing until trusted time arrives.</summary>
+        public event Action Deferred;
+
         public OfflineModal(GameSession session, IRewardedAds ads, Transform canvas)
         {
             this.session = session;
@@ -58,7 +66,7 @@ namespace NuggetCreek.Game.UI
 
             root = Ui.Image("OfflineModal", canvas, Palette.Dim).rectTransform.Fill();
             card = Ui.Panel("Card", root, Palette.Card).rectTransform
-                .Box(new Vector2(0.5f, 0.5f), new Vector2(940, 1140), new Vector2(0, -60));
+                .Box(new Vector2(0.5f, 0.5f), new Vector2(CardWidth, CappedHeight), new Vector2(0, -60));
 
             // Header band with Amos leaning out over it: the haul is his news.
             RectTransform header = Ui.Panel("Header", card, Palette.Button).rectTransform
@@ -117,7 +125,7 @@ namespace NuggetCreek.Game.UI
             claim = Ui.Button("Claim", card, "Claim", Palette.ButtonAlt, Claim, out _, 40);
             claim.AsRect().Box(new Vector2(0.5f, 0), new Vector2(520, 120), new Vector2(0, 40));
 
-            okButton = Ui.Button("Ok", card, "OK", Palette.ButtonAlt, Close, out _, 44);
+            okButton = Ui.Button("Ok", card, "OK", Palette.ButtonAlt, Defer, out _, 44);
             okButton.AsRect().Box(new Vector2(0.5f, 0), new Vector2(420, 140), new Vector2(0, 40));
 
             Close();
@@ -128,6 +136,9 @@ namespace NuggetCreek.Game.UI
         {
             hasResult = false;
             machine = null;
+            hidden = false;
+            card.sizeDelta = new Vector2(CardWidth, WaitingHeight);
+            card.localScale = Vector3.one;
             root.SetActive(true);
             body.SetText($"You were away {TextFormat.Duration(preview.ElapsedSeconds)}.\nChecking the time...");
             amount.SetText("");
@@ -166,7 +177,7 @@ namespace NuggetCreek.Game.UI
             capLabel.SetText($"Away {TextFormat.Duration(Math.Min(payable.ElapsedSeconds, capSeconds))} / {cap} max");
             SetCapBar(true);
             // The Train Amos row only shows when he hit his cap; without it the card is shorter.
-            card.sizeDelta = new Vector2(940, capped ? 1140 : 1060);
+            card.sizeDelta = new Vector2(CardWidth, capped ? CappedHeight : PlainHeight);
             shownAt = Time.unscaledTime;
             upgradeAmos.SetActive(capped);
             claim.SetActive(true);
@@ -301,6 +312,19 @@ namespace NuggetCreek.Game.UI
             hasResult = false;
             Close();
             Claimed?.Invoke();
+        }
+
+        /// <summary>Back closes only a card with nothing to collect; a haul takes a decision.</summary>
+        public void Back()
+        {
+            if (okButton.gameObject.activeInHierarchy)
+                Defer();
+        }
+
+        void Defer()
+        {
+            Close();
+            Deferred?.Invoke();
         }
 
         void Close()

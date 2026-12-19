@@ -18,6 +18,8 @@ namespace NuggetCreek.Game
     {
         const float AutosaveSeconds = 10;
         const float TrustedTimeWaitSeconds = 6;
+        /// <summary>Up to this long under a full screen ad pays its idle income without a card.</summary>
+        const float AdQuietSeconds = 300;
         /// <summary>The screen must stay calm this long after a break before its interstitial plays.</summary>
         const float BreakSettleSeconds = 1;
 
@@ -101,6 +103,12 @@ namespace NuggetCreek.Game
 
         float autosaveIn = AutosaveSeconds;
         bool returnPending;
+        /// <summary>OK was pressed on a haul that waits for trusted time; play goes on meanwhile.</summary>
+        bool returnDeferred;
+        /// <summary>Trusted time came for a deferred haul; it shows at the next calm moment.</summary>
+        bool returnDue;
+        /// <summary>The time away was a full screen ad: a long one pays without a card.</summary>
+        bool returnFromAd;
         double returnDeviceUtc;
         double returnMonotonic;
         float returnWaitStarted;
@@ -110,6 +118,7 @@ namespace NuggetCreek.Game
         DateTime pausedAtUtc;
         bool wasPaused;
         bool pausedUnderAd;
+        double pausedMonotonic;
         float settledFor;
 
         void Awake()
@@ -217,6 +226,9 @@ namespace NuggetCreek.Game
             if (returnPending && Time.realtimeSinceStartup - returnWaitStarted > TrustedTimeWaitSeconds)
                 offlineModal.ShowWaitingForConnection();
 
+            if (returnDue && returnPending && !modalOpen && !motherLode.IsActive && !tutorial.IsActive && !creek.ShowPlaying)
+                EvaluateReturn();
+
             RefreshHud();
             upgrades.Refresh();
             map.Refresh();
@@ -233,7 +245,7 @@ namespace NuggetCreek.Game
             // A lesson waits for a calm screen and pauses under anything that takes it over; it
             // may start over the crew offer, which opens by itself when a creek brings one.
             bool screenTaken = motherLode.IsActive || offlineModal.IsOpen || gate.IsOpen || cloudChoice.IsOpen || notifAsk.IsOpen
-                || returnPending || store.IsBusy;
+                || ReturnTakesScreen || store.IsBusy;
             bool panelOpen = upgrades.IsOpen || map.IsOpen || collection.IsOpen || chestModal.IsOpen || guild.IsOpen || daily.IsOpen
                 || shop.IsOpen || settings.IsOpen || crateModal.IsOpen || pouchModal.IsOpen;
             tutorial.Tick(Time.unscaledDeltaTime, screenTaken, !panelOpen && !creek.ShowPlaying);
@@ -250,17 +262,24 @@ namespace NuggetCreek.Game
             if (paused && (ads.IsShowing || interstitials.IsShowing || permissionPending))
             {
                 pausedUnderAd = true;
+                pausedMonotonic = GameClock.MonotonicSeconds;
+                KeepUnpaidReturn();
                 Save();
                 return;
             }
             if (!paused && pausedUnderAd)
             {
                 pausedUnderAd = false;
+                // Left the phone on the ad: that time counts like any other absence.
+                if (!returnPending && !offlineModal.HasUnclaimed
+                    && GameClock.MonotonicSeconds - pausedMonotonic >= session.Economy.Config.OfflineModalMinAwaySeconds)
+                    BeginReturn(true);
                 return;
             }
             if (paused)
             {
                 motherLode.FinishNow();
+                KeepUnpaidReturn();
                 session.ClearPendingInterstitial();
                 var end = new List<(string, object)>(session.EndSessionParameters(Time.realtimeSinceStartup - foregroundSince))
                 {
@@ -280,7 +299,8 @@ namespace NuggetCreek.Game
                 ReturnFromNotifications();
                 session.RecordSessionHour(DateTimeOffset.Now);
             }
-            if (!returnPending && !offlineModal.HasUnclaimed)
+            // A haul still open is worked out again, so a second absence is paid as well.
+            if (wasPaused || (!returnPending && !offlineModal.HasUnclaimed))
             {
                 foregroundSince = Time.realtimeSinceStartup;
                 // Unity also reports an unpause at launch; only a real return counts.
@@ -419,7 +439,7 @@ namespace NuggetCreek.Game
         {
             if (notifAsk.IsOpen || permissionPending || session.IntroSkipped)
                 return;
-            bool busy = modalOpen || motherLode.IsActive || returnPending || offlineModal.HasUnclaimed
+            bool busy = modalOpen || motherLode.IsActive || ReturnTakesScreen || offlineModal.HasUnclaimed
                 || tutorial.IsActive || ads.IsShowing || interstitials.IsShowing;
             askSettledFor = busy ? 0 : askSettledFor + Time.unscaledDeltaTime;
             if (askSettledFor < BreakSettleSeconds)
@@ -453,23 +473,47 @@ namespace NuggetCreek.Game
 
         // --- Offline return ---
 
-        void BeginReturn()
+        /// <param name="fromAd">Back from a full screen ad rather than from another app.</param>
+        void BeginReturn(bool fromAd = false)
         {
+            returnFromAd = fromAd;
             returnDeviceUtc = GameClock.DeviceUtc;
             returnMonotonic = GameClock.MonotonicSeconds;
             returnWaitStarted = Time.realtimeSinceStartup;
             returnPending = true;
+            returnDeferred = false;
             EvaluateReturn();
+        }
+
+        /// <summary>A return whose card is up or still to come; not one the player put off.</summary>
+        bool ReturnTakesScreen => returnPending && !returnDeferred;
+
+        /// <summary>Leaving with a haul not paid yet: the time since coming back was not time away.</summary>
+        void KeepUnpaidReturn()
+        {
+            if (!returnPending && !offlineModal.HasUnclaimed)
+                return;
+            double back = GameClock.MonotonicSeconds - returnMonotonic;
+            GameClock.ShiftLeave(session.Progress, back);
+            // The return moves along with the leave, so the time between them stays what it was.
+            returnMonotonic += back;
+            returnDeviceUtc += back;
         }
 
         void OnTrustedTime()
         {
-            if (returnPending)
+            if (!returnPending)
+                return;
+            // The card must not drop into a Mother Lode or a lesson the player has moved on to.
+            if (returnDeferred)
+                returnDue = true;
+            else
                 EvaluateReturn();
         }
 
         void EvaluateReturn()
         {
+            returnDue = false;
             // Trusted time that arrives later is projected back to the moment of return.
             OfflineClockInput input = clock.ReturnInput(session.Progress, returnDeviceUtc, returnMonotonic);
             OfflineResult result = session.EvaluateOffline(input);
@@ -501,7 +545,7 @@ namespace NuggetCreek.Game
         }
 
         bool IsShortAbsence(OfflineResult result) =>
-            result.ElapsedSeconds < session.Economy.Config.OfflineModalMinAwaySeconds;
+            result.ElapsedSeconds < (returnFromAd ? AdQuietSeconds : session.Economy.Config.OfflineModalMinAwaySeconds);
 
         // --- UI ---
 
@@ -569,24 +613,6 @@ namespace NuggetCreek.Game
                 Haptics.Important();
                 candidateModal.Open();
             };
-            offlineModal = new OfflineModal(session, ads, root);
-            offlineModal.UpgradeAmosRequested += () =>
-            {
-                offlineModal.Hide();
-                OpenUpgrades(true);
-            };
-            offlineModal.ClaimedWithoutAd += amount =>
-            {
-                lateDouble.ArmAfterClaim(Time.realtimeSinceStartup, amount);
-                ads.Load();
-            };
-            offlineModal.Claimed += () =>
-            {
-                // Second session (design doc 10): Amos brings a chest after the first real haul.
-                session.GiveReturnGift();
-                askAfterOffline = true;
-                Save();
-            };
             candidateModal = new CandidateModal(session, root);
             notifAsk = new NotifAskCard(root);
             candidateModal.Hired += () =>
@@ -613,6 +639,8 @@ namespace NuggetCreek.Game
             // Over every panel a lesson opens; the gate and the choices below still cover it.
             tutorial = new PeteTutorial(session, root, FindCue);
             tutorial.Finished += _ => Save();
+            // Over every panel: a return can come while one is open.
+            BuildOfflineModal(root);
             // Last, so it covers everything on a first launch.
             gate = new PrivacyGate(root);
             gate.Accepted += AcceptGate;
@@ -643,6 +671,29 @@ namespace NuggetCreek.Game
                 .Add("daily", () => daily.IsOpen)
                 .Add("map", () => map.IsOpen)
                 .Add("upgrades", () => upgrades.IsOpen);
+        }
+
+        void BuildOfflineModal(Transform root)
+        {
+            offlineModal = new OfflineModal(session, ads, root);
+            offlineModal.UpgradeAmosRequested += () =>
+            {
+                offlineModal.Hide();
+                OpenUpgrades(true);
+            };
+            offlineModal.ClaimedWithoutAd += amount =>
+            {
+                lateDouble.ArmAfterClaim(Time.realtimeSinceStartup, amount);
+                ads.Load();
+            };
+            offlineModal.Claimed += () =>
+            {
+                // Second session (design doc 10): Amos brings a chest after the first real haul.
+                session.GiveReturnGift();
+                askAfterOffline = true;
+                Save();
+            };
+            offlineModal.Deferred += () => returnDeferred = true;
         }
 
         // --- Cloud backup (design doc 13.1) ---

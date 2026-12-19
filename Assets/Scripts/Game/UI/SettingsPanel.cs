@@ -96,7 +96,6 @@ namespace NuggetCreek.Game.UI
         public void Open()
         {
             SetConfirming(false);
-            root.SetAsLastSibling();
             root.SetActive(true);
             Refresh();
         }

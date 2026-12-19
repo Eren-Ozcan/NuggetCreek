@@ -35,7 +35,6 @@ namespace NuggetCreek.Game.UI
         public void Open(Action<bool> onAnswer)
         {
             answered = onAnswer;
-            root.SetAsLastSibling();
             root.SetActive(true);
         }
 
