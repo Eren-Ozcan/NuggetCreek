@@ -405,6 +405,16 @@ namespace NuggetCreek.Core
         {
             get
             {
+                int cheapest = CheapestUpgrade;
+                return cheapest >= 0 && CanAfford(UpgradeCost(cheapest)) ? cheapest : -1;
+            }
+        }
+
+        /// <summary>The cheapest open sluice upgrade, affordable or not; -1 when all are maxed.</summary>
+        public int CheapestUpgrade
+        {
+            get
+            {
                 int best = -1;
                 BigNumber bestCost = BigNumber.Zero;
                 for (int i = 0; i < GameCatalog.Upgrades.Count; i++)
@@ -412,7 +422,7 @@ namespace NuggetCreek.Core
                     if (!IsUpgradeUnlocked(i))
                         continue;
                     BigNumber? cost = UpgradeCost(i);
-                    if (!CanAfford(cost) || (best >= 0 && cost.Value >= bestCost))
+                    if (!cost.HasValue || (best >= 0 && cost.Value >= bestCost))
                         continue;
                     best = i;
                     bestCost = cost.Value;

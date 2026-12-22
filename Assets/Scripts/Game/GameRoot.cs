@@ -1287,25 +1287,27 @@ namespace NuggetCreek.Game
             if (!open)
                 return;
             int index = session.QuickBuyUpgrade;
+            bool affordable = index >= 0;
+            // Nothing to buy yet: the next one shows greyed with its price, as something to save for.
+            if (!affordable)
+                index = session.CheapestUpgrade;
+            if (quickBuyButton.interactable != affordable)
+                quickBuyButton.interactable = affordable;
             if (index < 0)
             {
-                quickBuyLabel.SetText("-");
+                quickBuyLabel.SetText("MAX");
                 quickBuyLevel.SetText("");
-                quickBuyIcon.color = quickBuyIcon.sprite != null ? Palette.IconOff : Color.clear;
-                if (quickBuyButton.interactable)
-                    quickBuyButton.interactable = false;
+                quickBuyIcon.color = quickBuyIcon.sprite != null ? Palette.Faint : Color.clear;
                 return;
             }
             UpgradeDefinition upgrade = GameCatalog.Upgrades[index];
             int count = session.AffordableUpgradeCount;
-            quickBuyLabel.SetText("+ " + NumberFormat.Dollars(session.UpgradeCost(index).Value));
+            quickBuyLabel.SetText((affordable ? "+ " : "") + NumberFormat.Dollars(session.UpgradeCost(index).Value));
             quickBuyLevel.SetText($"L{session.UpgradeLevel(index) + 1}" + (count > 1 ? $"  x{count}" : ""));
             Sprite icon = Art.Upgrade(upgrade.Id);
             if (quickBuyIcon.sprite != icon)
                 quickBuyIcon.sprite = icon;
-            quickBuyIcon.color = icon != null ? Color.white : Color.clear;
-            if (!quickBuyButton.interactable)
-                quickBuyButton.interactable = true;
+            quickBuyIcon.color = icon == null ? Color.clear : affordable ? Color.white : Palette.Faint;
         }
 
         /// <summary>A locked button stays visible and says what opens it (design doc 9.1, 12.2).</summary>
