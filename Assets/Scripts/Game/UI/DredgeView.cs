@@ -122,6 +122,7 @@ namespace NuggetCreek.Game.UI
         float showAge = ShowSeconds;
         float chestAge = ChestSeconds;
         Vector2 hullSize;
+        Vector2 areaSize;
 
         /// <summary>A new tier is on screen and its show has started.</summary>
         public event Action<int> TierArrived;
@@ -243,6 +244,12 @@ namespace NuggetCreek.Game.UI
 
             TierLayout layout = Tiers[shownTier];
             Rect bounds = area.rect;
+            // Foam keeps its pixel spot, so on a new screen size it would hang where the stern was.
+            if (bounds.size != areaSize)
+            {
+                areaSize = bounds.size;
+                foam.Clear();
+            }
             var stage = new Vector2(bounds.width, Mathf.Max(200, bounds.height - stageTop - stageBottom));
             Vector2 artSize = ArtSize(layout, AspectOf(layout, art.sprite), stage);
             hullSize = Vector2.Scale(artSize, layout.Hull.size);

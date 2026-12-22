@@ -97,6 +97,17 @@ namespace NuggetCreek.Game.UI
             }
         }
 
+        /// <summary>Drops everything in flight, for when the layer changes size under it.</summary>
+        public void Clear()
+        {
+            foreach (Particle p in live)
+            {
+                p.Rect.gameObject.SetActive(false);
+                spare.Push(p);
+            }
+            live.Clear();
+        }
+
         /// <summary>Pops in quickly, then changes size toward its end scale and fades over the last part of its life.</summary>
         static void Place(Particle p)
         {
