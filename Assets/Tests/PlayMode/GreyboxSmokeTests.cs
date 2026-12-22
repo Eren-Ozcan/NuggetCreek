@@ -38,6 +38,8 @@ namespace NuggetCreek.PlayModeTests
         [UnityTearDown]
         public IEnumerator ClearSave()
         {
+            // The old game first: a save of its own after the delete would leak into the next test.
+            yield return StopGame();
             SaveStore.Delete();
             yield return null;
         }
@@ -196,6 +198,12 @@ namespace NuggetCreek.PlayModeTests
             Assert.That(IsActive("MotherLode"), Is.True, "a caught boulder starts it");
             StringAssert.StartsWith("x1", LabelIn("MotherLode", "Combo").text);
             yield return Shot("8_mother_lode");
+            // The controls draw over the event: the boulder must never slip under them.
+            var boulder = (RectTransform)Find("Boulder").transform;
+            foreach (string control in new[] { "GuildButton", "MoneyCard", "GoalButton", "MapButton", "UpgradesButton", "ShopButton" })
+                Assert.That(OnScreen(boulder).Overlaps(OnScreen((RectTransform)Find(control).transform)), Is.False, control);
+            yield return new WaitForSeconds(6);
+            yield return Shot("8c_mother_lode_middle");
 
             float scale = Time.timeScale;
             Time.timeScale = 20;
@@ -222,6 +230,12 @@ namespace NuggetCreek.PlayModeTests
             Assert.That(IsActive("MotherLode"), Is.True, "a caught boss boulder starts the fight");
             Assert.That(IsActive("BossBar"), Is.True, "the boss's health shows");
             yield return Shot("8b_boss_fight");
+            // The controls draw over the event: the boulder must never slip under them.
+            var boulder = (RectTransform)Find("Boulder").transform;
+            foreach (string control in new[] { "GuildButton", "MoneyCard", "GoalButton", "MapButton", "UpgradesButton", "ShopButton" })
+                Assert.That(OnScreen(boulder).Overlaps(OnScreen((RectTransform)Find(control).transform)), Is.False, control);
+            yield return new WaitForSeconds(6);
+            yield return Shot("8d_boss_fight_middle");
 
             float scale = Time.timeScale;
             Time.timeScale = 20;
@@ -518,6 +532,52 @@ namespace NuggetCreek.PlayModeTests
             yield return null;
             Assert.That(GameObject.Find("OfflineModal"), Is.Null);
             Assert.That(Label("Dollars").text, Is.Not.EqualTo(before));
+        }
+
+        [UnityTest]
+        public IEnumerator ASecondAbsenceIsPaidWithTheFirst()
+        {
+            Click("+$1K");
+            Click("UpgradesButton");
+            yield return null;
+            ClickIn("Amos", "Buy");
+            Click("Close");
+            yield return null;
+            Click("Away 2h");
+            yield return WaitFor(() => IsActive("Claim"), 15);
+
+            // Leaves again with the haul still on the screen, for another hour.
+            var root = UnityEngine.Object.FindAnyObjectByType<GameRoot>();
+            root.SendMessage("OnApplicationPause", true);
+            GameClock.ShiftLeave(RobustnessTests.Session().Progress, -3600);
+            root.SendMessage("OnApplicationPause", false);
+            yield return null;
+            StringAssert.Contains("You were away 3h", LabelIn("Card", "Body").text);
+            Click("Claim");
+            yield return null;
+            Assert.That(IsActive("OfflineModal"), Is.False);
+        }
+
+        [UnityTest]
+        public IEnumerator BackClosesWhatIsOpenAndAsksOnTheCreek()
+        {
+            var root = UnityEngine.Object.FindAnyObjectByType<GameRoot>();
+            foreach ((string button, string panel) in new[] { ("UpgradesButton", "Upgrades"), ("SettingsButton", "Settings"), ("DailyButton", "Daily") })
+            {
+                Click(button);
+                yield return null;
+                Assert.That(IsActive(panel), Is.True);
+                root.GoBack();
+                yield return null;
+                Assert.That(IsActive(panel), Is.False, panel);
+                Assert.That(IsActive("ExitCard"), Is.False);
+            }
+            root.GoBack();
+            yield return null;
+            Assert.That(IsActive("ExitCard"), Is.True);
+            yield return Shot("20_exit_card");
+            root.GoBack();
+            Assert.That(IsActive("ExitCard"), Is.False, "Back again stays in the game");
         }
 
         [UnityTest]
@@ -852,7 +912,7 @@ namespace NuggetCreek.PlayModeTests
         /// Removes the running game before a test writes a save for the next load, so a late
         /// callback (trusted time, autosave) of the old game cannot write over it.
         /// </summary>
-        static IEnumerator StopGame()
+        internal static IEnumerator StopGame()
         {
             var root = UnityEngine.Object.FindAnyObjectByType<GameRoot>();
             if (root != null)
@@ -892,6 +952,13 @@ namespace NuggetCreek.PlayModeTests
             Button button = Find(parent).GetComponentsInChildren<Button>(true).First(b => b.name == child);
             Assert.That(button.interactable, Is.True, $"'{parent}/{child}' is not interactable");
             button.onClick.Invoke();
+        }
+
+        static Rect OnScreen(RectTransform rect)
+        {
+            var corners = new Vector3[4];
+            rect.GetWorldCorners(corners);
+            return Rect.MinMaxRect(corners[0].x, corners[0].y, corners[2].x, corners[2].y);
         }
 
         internal static IEnumerator WaitFor(Func<bool> condition, float seconds)

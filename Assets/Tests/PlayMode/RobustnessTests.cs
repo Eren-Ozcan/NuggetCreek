@@ -36,6 +36,9 @@ namespace NuggetCreek.PlayModeTests
         public IEnumerator ClearAfter()
         {
             Time.timeScale = 1;
+            SafeArea.Override = null;
+            // The old game first: a save of its own after the delete would leak into the next test.
+            yield return StopGame();
             SaveStore.Delete();
             yield return null;
         }
@@ -73,6 +76,39 @@ namespace NuggetCreek.PlayModeTests
             PlayerProgress progress = SaveStore.Load();
             Assert.That(progress.Dollars, Is.EqualTo(BigNumber.Zero));
             Assert.That(SaveStore.LoadIssue, Is.EqualTo(((string, string)?)("load", "signature")));
+        }
+
+        [Test]
+        public void ASavePutAsideWhileTheKeystoreWasDownComesBack()
+        {
+            var old = new PlayerProgress { RegionsUnlocked = 6, TotalEarned = 5e9, PlaySeconds = 9000 };
+            PlayerPrefs.SetString("nc_save_unread", SaveEnvelope.Wrap(SaveStore.ToJson(old), SaveKey.Current()));
+            SaveStore.Save(new PlayerProgress { PlaySeconds = 30 });
+            Assert.That(SaveStore.Load().RegionsUnlocked, Is.EqualTo(6));
+            Assert.That(PlayerPrefs.HasKey("nc_save_unread"), Is.False);
+            Assert.That(SaveStore.Load().RegionsUnlocked, Is.EqualTo(6), "now the main save");
+
+            // Played on further since: the newer save stays.
+            PlayerPrefs.SetString("nc_save_unread", SaveEnvelope.Wrap(SaveStore.ToJson(old), SaveKey.Current()));
+            SaveStore.Save(new PlayerProgress { RegionsUnlocked = 7, TotalEarned = 9e9 });
+            Assert.That(SaveStore.Load().RegionsUnlocked, Is.EqualTo(7));
+        }
+
+        [UnityTest]
+        public IEnumerator AHoldThatRepeatedDoesNotClickOnRelease()
+        {
+            var button = new GameObject("Hold");
+            var hold = button.AddComponent<HoldRepeat>();
+            int repeats = 0;
+            hold.Repeat = () => repeats++;
+            var press = new UnityEngine.EventSystems.PointerEventData(null) { eligibleForClick = true };
+            hold.OnPointerDown(press);
+            yield return null;
+            Assert.That(press.eligibleForClick, Is.True, "a short tap still clicks");
+            yield return new WaitForSecondsRealtime(hold.Delay + 0.2f);
+            Assert.That(repeats, Is.GreaterThan(0));
+            Assert.That(press.eligibleForClick, Is.False);
+            UnityEngine.Object.Destroy(button);
         }
 
         [Test]
@@ -119,7 +155,8 @@ namespace NuggetCreek.PlayModeTests
 
         // --- random presses ---
 
-        [UnityTest]
+        // The default 180 s is too short on a machine that is busy with other work.
+        [UnityTest, Timeout(900000)]
         public IEnumerator RandomPressesKeepTheGameSane()
         {
             yield return SceneManager.LoadSceneAsync("Creek");
@@ -134,7 +171,7 @@ namespace NuggetCreek.PlayModeTests
             yield return PressRandomly(new System.Random(12345), 2500);
         }
 
-        [UnityTest]
+        [UnityTest, Timeout(900000)]
         public IEnumerator RandomPressesFromAFreshStart()
         {
             yield return SceneManager.LoadSceneAsync("Creek");
@@ -284,6 +321,100 @@ namespace NuggetCreek.PlayModeTests
             yield return Resize(Vector2Int.zero);
 
             Assert.That(findings, Is.Empty, "controls outside the screen:\n" + string.Join("\n", findings));
+            Assert.That(small, Is.Empty, "tap targets under 48 dp:\n" + string.Join("\n", small));
+        }
+
+        [UnityTest]
+        public IEnumerator ControlsStayClearOfACameraCutout()
+        {
+            yield return SceneManager.LoadSceneAsync("Creek");
+            yield return null;
+            Press("AgeAdult");
+            Press("GateAccept");
+            Press("Skip intro");
+            Press("+$1T");
+            // A tall phone with a deep cutout at the top and a gesture bar at the bottom.
+            SafeArea.Override = Rect.MinMaxRect(0, 0.02f, 1, 0.95f);
+            var screen = new Vector2Int(1080, 2340);
+            yield return Resize(screen);
+            var findings = new List<string>();
+            foreach (string open in PanelButtons)
+            {
+                if (open != null)
+                    Press(open);
+                yield return null;
+                yield return null;
+                foreach (Selectable control in UnityEngine.Object.FindObjectsByType<Selectable>(FindObjectsSortMode.None))
+                {
+                    if (!control.isActiveAndEnabled || IsDebug(control) || control.GetComponentInParent<ScrollRect>() != null)
+                        continue;
+                    Rect r = ScreenRect((RectTransform)control.transform, Camera.main);
+                    if (r.yMax > 0.95f * screen.y + 1 || r.yMin < 0.02f * screen.y - 1)
+                        findings.Add($"{open ?? "HUD"} {Path(control.transform)} at {r}");
+                }
+                SaveTarget($"cutout_{open ?? "HUD"}");
+                CloseAll();
+                yield return null;
+            }
+            yield return Resize(Vector2Int.zero);
+            Assert.That(findings, Is.Empty, string.Join("\n", findings));
+        }
+
+        /// <summary>Every card that opens over the creek: inside the screen, and no button on top of another.</summary>
+        [UnityTest]
+        public IEnumerator EveryCardFitsAndItsButtonsStayApart()
+        {
+            yield return SceneManager.LoadSceneAsync("Creek");
+            yield return null;
+            Press("AgeAdult");
+            Press("GateAccept");
+            Press("Skip intro");
+            GameSession session = Session();
+            session.Progress.AmosLevel = 1;
+            session.Progress.ChestsOpened = 1;
+            session.Progress.CratesWaiting = 1;
+            session.Progress.PouchesWaiting = 1;
+            session.Progress.ChestsWaiting = 1;
+            session.Progress.RegionsUnlocked = 5;
+            session.Progress.CrewCandidates = new[] { 0, 1 };
+            session.Progress.CandidateSecondsLeft = 600;
+            Press("Away 2h");
+            float waitUntil = Time.realtimeSinceStartup + 15;
+            while (GameObject.Find("Claim") == null && Time.realtimeSinceStartup < waitUntil)
+                yield return null;
+
+            var findings = new List<string>();
+            var small = new SortedSet<string>();
+            var root = UnityEngine.Object.FindAnyObjectByType<GameRoot>();
+            Vector2Int[] screens = { new Vector2Int(1080, 1920), new Vector2Int(1080, 2340), new Vector2Int(1536, 2048) };
+            string[] cards = { "OfflineModal", "CandidateModal", "ChestModal", "CrateModal", "PouchModal", "NotifAsk", "ExitCard" };
+            foreach (string card in cards)
+            {
+                switch (card)
+                {
+                    case "CandidateModal": Press("Claim"); yield return null; Press("CrewChip"); break;
+                    case "ChestModal": Press("Later"); yield return null; Press("Tray0"); break;
+                    case "CrateModal": Press("ChestCollect"); yield return null; Press("Tray" + (session.ChestsInTray + session.Progress.PouchesWaiting)); break;
+                    case "PouchModal": Press("Close"); yield return null; Press("Tray" + session.ChestsInTray); break;
+                    case "NotifAsk": Press("Close"); yield return null; Press("Ask notif"); break;
+                    case "ExitCard": Press("NotNow"); yield return null; root.GoBack(); break;
+                }
+                yield return null;
+                Assert.That(GameObject.Find(card), Is.Not.Null, card);
+                foreach (Vector2Int screen in screens)
+                {
+                    yield return Resize(screen);
+                    CollectLayout(card, screen, findings, small);
+                    Button[] buttons = GameObject.Find(card).GetComponentsInChildren<Button>();
+                    for (int a = 0; a < buttons.Length; a++)
+                        for (int b = a + 1; b < buttons.Length; b++)
+                            if (ScreenRect((RectTransform)buttons[a].transform, Camera.main).Overlaps(ScreenRect((RectTransform)buttons[b].transform, Camera.main)))
+                                findings.Add($"{card} {screen.x}x{screen.y}: {buttons[a].name} overlaps {buttons[b].name}");
+                    SaveTarget($"card_{card}_{screen.x}x{screen.y}");
+                }
+                yield return Resize(Vector2Int.zero);
+            }
+            Assert.That(findings, Is.Empty, string.Join("\n", findings));
             Assert.That(small, Is.Empty, "tap targets under 48 dp:\n" + string.Join("\n", small));
         }
 

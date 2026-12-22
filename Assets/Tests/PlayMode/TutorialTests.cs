@@ -34,6 +34,8 @@ namespace NuggetCreek.PlayModeTests
         [UnityTearDown]
         public IEnumerator ClearSave()
         {
+            // The old game first: a save of its own after the delete would leak into the next test.
+            yield return StopGame();
             SaveStore.Delete();
             yield return null;
         }
@@ -87,16 +89,20 @@ namespace NuggetCreek.PlayModeTests
             Click("UpgradesButton");
             yield return WaitForLine(Lessons.Of(PeteLine.UpgradesOpen)[2].Line);
             Assert.That(Blocked("Close"), Is.True, "the shovel first");
+            Assert.That(ListOf("sturdy_shovel").enabled, Is.False, "a flick must not carry the cued row away");
             yield return Shot("t4_point_shovel");
             ClickIn("sturdy_shovel", "Buy");
 
             yield return WaitForLine(Lessons.Of(PeteLine.UpgradesOpen)[3].Line);
+            Assert.That(ListOf("sturdy_shovel").enabled, Is.True, "the list scrolls again");
             yield return Shot("t5_close_upgrades");
             Click("Close");
             yield return WaitFor(() => !IsActive("Tutorial"), 2);
             Assert.That(session.UpgradeLevel(0), Is.EqualTo(1));
             Assert.That(session.HasSeen(PeteLine.UpgradesOpen), Is.True);
         }
+
+        static ScrollRect ListOf(string row) => Find(row).GetComponentInParent<ScrollRect>();
 
         [UnityTest]
         public IEnumerator TheAmosLessonHiresHim()
