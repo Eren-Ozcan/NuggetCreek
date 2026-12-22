@@ -75,16 +75,17 @@ namespace NuggetCreek.Game.UI
             this.session = session;
             this.ads = ads;
             root = Ui.Image("Guild", canvas, Palette.Panel).rectTransform.Fill();
+            RectTransform page = Ui.SafePage(root);
 
-            Text title = Ui.PanelTitle(root, "PROSPECTORS' GUILD", 52);
+            Text title = Ui.PanelTitle(page, "PROSPECTORS' GUILD", 52);
             // Clear of the close button on narrow phones.
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(150, -150), new Vector2(-150, 0));
             title.resizeTextForBestFit = true;
             title.resizeTextMinSize = 36;
             title.resizeTextMaxSize = Mathf.RoundToInt(52 * Ui.TextScale);
-            Ui.CloseButton(root, Close);
+            Ui.CloseButton(page, Close);
 
-            RectTransform body = Ui.Rect("Body", root).Place(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -160));
+            RectTransform body = Ui.Rect("Body", page).Place(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -160));
             RectTransform list = Ui.ScrollList(body, 16, 24);
 
             Section(list, "NEW CLAIM");

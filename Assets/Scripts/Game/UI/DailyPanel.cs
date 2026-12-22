@@ -53,12 +53,13 @@ namespace NuggetCreek.Game.UI
             this.session = session;
             this.ads = ads;
             root = Ui.Image("Daily", canvas, Palette.Panel).rectTransform.Fill();
+            RectTransform page = Ui.SafePage(root);
 
-            Text title = Ui.PanelTitle(root, "DAILY", 56);
+            Text title = Ui.PanelTitle(page, "DAILY", 56);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -150), Vector2.zero);
-            Ui.CloseButton(root, Close);
+            Ui.CloseButton(page, Close);
 
-            RectTransform body = Ui.Rect("Body", root).Place(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -160));
+            RectTransform body = Ui.Rect("Body", page).Place(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -160));
             RectTransform list = Ui.ScrollList(body, 16, 24);
 
             Section(list, "STREAK");

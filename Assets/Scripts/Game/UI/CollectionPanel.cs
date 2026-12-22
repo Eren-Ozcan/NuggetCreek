@@ -49,15 +49,16 @@ namespace NuggetCreek.Game.UI
         {
             this.session = session;
             root = Ui.Image("Collection", canvas, Palette.Panel).rectTransform.Fill();
+            RectTransform page = Ui.SafePage(root);
 
-            Text title = Ui.PanelTitle(root, "NUGGETS", 56);
+            Text title = Ui.PanelTitle(page, "NUGGETS", 56);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -150), Vector2.zero);
-            CloseButton = Ui.CloseButton(root, Close);
+            CloseButton = Ui.CloseButton(page, Close);
 
-            total = Ui.Label("TotalStars", root, "", 34, TextAnchor.MiddleCenter, Palette.GoldText, FontStyle.Bold);
+            total = Ui.Label("TotalStars", page, "", 34, TextAnchor.MiddleCenter, Palette.GoldText, FontStyle.Bold);
             total.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -230), new Vector2(0, -150));
 
-            RectTransform body = Ui.Rect("Body", root).Place(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -240));
+            RectTransform body = Ui.Rect("Body", page).Place(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -240));
             RectTransform list = Ui.ScrollList(body, 16, 24);
 
             Section(list, "RARE  -  ANY CREEK");

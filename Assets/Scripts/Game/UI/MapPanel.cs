@@ -59,7 +59,8 @@ namespace NuggetCreek.Game.UI
         {
             this.session = session;
             root = Ui.Image("Map", canvas, Palette.Panel).rectTransform.Fill();
-            RectTransform body = Ui.Rect("Body", root).Place(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -160));
+            RectTransform page = Ui.SafePage(root);
+            RectTransform body = Ui.Rect("Body", page).Place(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -160));
 
             int count = session.Economy.Config.RegionCount;
             markers = PaintedMarkers(count);
@@ -80,9 +81,9 @@ namespace NuggetCreek.Game.UI
                     creeks.Add(NewRow(list, i));
             }
 
-            Text title = Ui.PanelTitle(root, "MAP", 56);
+            Text title = Ui.PanelTitle(page, "MAP", 56);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -150), Vector2.zero);
-            Ui.CloseButton(root, Close);
+            Ui.CloseButton(page, Close);
             Close();
         }
 

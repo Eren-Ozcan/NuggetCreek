@@ -235,6 +235,14 @@ namespace NuggetCreek.Game.UI
             return dot;
         }
 
+        /// <summary>The part of a full-screen rect clear of camera cutouts; titles and controls go in it.</summary>
+        public static RectTransform SafePage(Transform fullScreen, string name = "Page")
+        {
+            RectTransform page = Rect(name, fullScreen).Fill();
+            page.gameObject.AddComponent<SafeArea>();
+            return page;
+        }
+
         /// <summary>
         /// Title of a full-screen panel on a wood band across the top, the same wood as the popup
         /// cards; the list below stays on the light panel colour for long reading.
@@ -243,9 +251,12 @@ namespace NuggetCreek.Game.UI
         {
             Image band = Image("Header", panel, Palette.Card);
             band.raycastTarget = false;
-            band.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -160), Vector2.zero);
+            band.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -160), new Vector2(0, CutoutBleed));
             return Title("Title", panel, text, size, Palette.TextLight);
         }
+
+        /// <summary>How far a title band runs on above its page, under any camera cutout.</summary>
+        const float CutoutBleed = 400;
 
         /// <summary>Close button on the top right corner of a full-screen panel.</summary>
         public static Button CloseButton(RectTransform panel, Action onClose)

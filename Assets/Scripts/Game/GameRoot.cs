@@ -119,6 +119,8 @@ namespace NuggetCreek.Game
         bool wasPaused;
         bool pausedUnderAd;
         double pausedMonotonic;
+        RectTransform canvasRect;
+        Vector2 shownInsets;
         float settledFor;
 
         void Awake()
@@ -188,6 +190,7 @@ namespace NuggetCreek.Game
                 session.Events.Emit("game_loaded", ("load_ms", (long)(Time.realtimeSinceStartup * 1000)), ("cold", 1));
             }
             float dt = Time.deltaTime;
+            FollowSafeArea();
             UpdateTrustedDay();
             ads.Tick(Time.unscaledDeltaTime);
             if (!ReferenceEquals(interstitials, ads))
@@ -553,6 +556,7 @@ namespace NuggetCreek.Game
         {
             Canvas canvas = Ui.CreateCanvas("UI", 0);
             Transform root = canvas.transform;
+            canvasRect = (RectTransform)root;
             // Its purchase sheet puts itself on top when it opens.
             store = CreateStore(root);
             // The creek fills the screen and the controls float over the water (design doc 12.2):
@@ -566,18 +570,20 @@ namespace NuggetCreek.Game
             motherLode = new MotherLodeView(session, root, creekRect, HudTop, SideMargin + SideSize + SideGap);
             motherLode.Finished += ShowLodeHaul;
 
-            BuildTop(root);
-            BuildSideColumns(root);
-            BuildBottom(root);
+            // The controls stay clear of a camera cutout; the water and the dimmed backdrops do not.
+            RectTransform hud = Ui.SafePage(root, "Hud");
+            BuildTop(hud);
+            BuildSideColumns(hud);
+            BuildBottom(hud);
 
-            lateDoubleChip = Ui.Button("LateDouble", root, "Double your last haul?", Palette.Ad, WatchLateDouble, out _, 34);
+            lateDoubleChip = Ui.Button("LateDouble", hud, "Double your last haul?", Palette.Ad, WatchLateDouble, out _, 34);
             lateDoubleChip.AsRect().Box(new Vector2(0.5f, 1), new Vector2(560, Ui.TapHeight), new Vector2(0, -HudTop - 10));
             Float(lateDoubleChip);
             lateDoubleChip.SetActive(false);
 
             // Before the panels so full-screen modals cover them.
             if (Debug.isDebugBuild)
-                BuildDebugButtons(root, HudTop);
+                BuildDebugButtons(hud, HudTop);
 
             upgrades = new UpgradesPanel(session, root);
             collection = new CollectionPanel(session, root);
@@ -694,6 +700,16 @@ namespace NuggetCreek.Game
                 Save();
             };
             offlineModal.Deferred += () => returnDeferred = true;
+        }
+
+        /// <summary>Moves the river's stage with the controls when a cutout pushes them in.</summary>
+        void FollowSafeArea()
+        {
+            var insets = new Vector2(SafeArea.Top(canvasRect), SafeArea.Bottom(canvasRect));
+            if (insets == shownInsets)
+                return;
+            shownInsets = insets;
+            creek.SetStage(HudTop + insets.x, HudBottom + insets.y);
         }
 
         // --- Cloud backup (design doc 13.1) ---

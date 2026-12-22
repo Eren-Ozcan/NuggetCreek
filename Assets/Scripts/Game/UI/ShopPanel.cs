@@ -61,25 +61,26 @@ namespace NuggetCreek.Game.UI
             this.session = session;
             this.store = store;
             root = Ui.Image("Shop", canvas, Palette.Panel).rectTransform.Fill();
+            RectTransform page = Ui.SafePage(root);
 
-            Text title = Ui.PanelTitle(root, "SHOP", 56);
+            Text title = Ui.PanelTitle(page, "SHOP", 56);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -150), Vector2.zero);
-            Ui.CloseButton(root, Close);
+            Ui.CloseButton(page, Close);
 
             for (int i = 0; i < 3; i++)
             {
                 var index = (Tab)i;
-                tabButtons[i] = Ui.Button("Tab" + index, root, TabNames[i], Palette.ButtonAlt, () => Show(index), out _, 38);
+                tabButtons[i] = Ui.Button("Tab" + index, page, TabNames[i], Palette.ButtonAlt, () => Show(index), out _, 38);
                 tabButtons[i].AsRect().Place(new Vector2(i / 3f, 1), new Vector2((i + 1) / 3f, 1),
                     new Vector2(i == 0 ? 20 : 8, -170 - Ui.TapHeight), new Vector2(i == 2 ? -20 : -8, -170));
             }
 
-            result = Ui.Label("ShopResult", root, "", 34, TextAnchor.MiddleCenter, Palette.GoldText, FontStyle.Bold);
+            result = Ui.Label("ShopResult", page, "", 34, TextAnchor.MiddleCenter, Palette.GoldText, FontStyle.Bold);
             result.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(30, 20), new Vector2(-30, 170));
 
             for (int i = 0; i < 3; i++)
             {
-                pages[i] = Ui.Rect("Page" + (Tab)i, root).Place(Vector2.zero, Vector2.one, new Vector2(0, 180), new Vector2(0, -180 - Ui.TapHeight));
+                pages[i] = Ui.Rect("Page" + (Tab)i, page).Place(Vector2.zero, Vector2.one, new Vector2(0, 180), new Vector2(0, -180 - Ui.TapHeight));
             }
 
             RectTransform offers = Ui.ScrollList(pages[0], 16, 24);

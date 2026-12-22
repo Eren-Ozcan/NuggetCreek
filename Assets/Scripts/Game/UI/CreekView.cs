@@ -166,16 +166,13 @@ namespace NuggetCreek.Game.UI
             dredge.Init(session, area, wakeLayer, particles);
             Floaters = new RiverFloaters(session, area, floaterLayer, flightLayer, particles,
                 () => (river.WaterLeft, river.WaterRight), () => (dredge.HullLeft, dredge.HullRight));
-            dredge.SetStage(topInset, bottomInset);
             GameObject trailObject = Ui.Rect("SwipeTrail", area).Fill().gameObject;
             trailObject.AddComponent<CanvasRenderer>();
             trail = trailObject.AddComponent<SwipeTrail>();
 
             hint = Legible(Ui.Label("Hint", area, "Swipe over the glinting gold!", 44, TextAnchor.MiddleCenter, Palette.TextLight, FontStyle.Bold));
-            hint.rectTransform.Place(new Vector2(0, 0.45f), new Vector2(1, 0.55f));
 
             vein = Legible(Ui.Label("Vein", area, "", 34, TextAnchor.MiddleLeft, Palette.Gold, FontStyle.Bold));
-            vein.rectTransform.Box(new Vector2(0.5f, 0), new Vector2(520, 60), new Vector2(0, bottomInset + 10));
             vein.alignment = TextAnchor.MiddleCenter;
 
             // A short banner, not a modal: a new Nugget type must not stop the swipe.
@@ -194,7 +191,19 @@ namespace NuggetCreek.Game.UI
             string multiplier = session.Economy.Config.TierMultiplier.ToString("0.#", CultureInfo.InvariantCulture);
             dredge.TierArrived += tier => ShowCaption($"SLUICE TIER {tier + 1}", $"x{multiplier} income, 2 new upgrades");
 
+            SetStage(topInset, bottomInset);
             ScheduleNextSpawn();
+        }
+
+        /// <summary>Where the controls end at the top and bottom; the dredge and the labels stay between them.</summary>
+        public void SetStage(float topInset, float bottomInset)
+        {
+            stageTop = topInset;
+            stageBottom = bottomInset;
+            dredge.SetStage(topInset, bottomInset);
+            // On the open water under the stern, never across the hull.
+            hint.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, bottomInset + 16), new Vector2(-40, bottomInset + 86));
+            vein.rectTransform.Box(new Vector2(0.5f, 0), new Vector2(520, 60), new Vector2(0, bottomInset + 10));
         }
 
         public void Tick(float deltaTime, BigNumber idleEarned)

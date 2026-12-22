@@ -445,6 +445,8 @@ namespace NuggetCreek.Game.UI
         void PlaceStage(Rect screen, Rect? hole)
         {
             float full = PanelHeight + (pete != null ? peteHeight - PeteBehindPanel : 0);
+            float topEdge = ScreenEdge + SafeArea.Top(root);
+            float bottomEdge = ScreenEdge + SafeArea.Bottom(root);
             bool top;
             if (RiverOpen)
             {
@@ -459,8 +461,8 @@ namespace NuggetCreek.Game.UI
             else
             {
                 // Pete stands on the far side from what he points at, small if it does not fit.
-                float above = screen.yMax - h.yMax - ScreenEdge;
-                float below = h.yMin - screen.yMin - ScreenEdge;
+                float above = screen.yMax - h.yMax - topEdge;
+                float below = h.yMin - screen.yMin - bottomEdge;
                 bool lowTarget = h.center.y < screen.center.y;
                 float near = lowTarget ? above : below;
                 float far = lowTarget ? below : above;
@@ -475,9 +477,9 @@ namespace NuggetCreek.Game.UI
 
             float height = compact ? CompactHeight : full;
             if (top)
-                stage.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -ScreenEdge - height), new Vector2(0, -ScreenEdge));
+                stage.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -topEdge - height), new Vector2(0, -topEdge));
             else
-                stage.Place(Vector2.zero, new Vector2(1, 0), new Vector2(0, ScreenEdge), new Vector2(0, ScreenEdge + height));
+                stage.Place(Vector2.zero, new Vector2(1, 0), new Vector2(0, bottomEdge), new Vector2(0, bottomEdge + height));
 
             float panelHeight = compact ? CompactHeight : PanelHeight;
             panel.Place(Vector2.zero, new Vector2(1, 0), new Vector2(Margin, 0), new Vector2(-Margin, panelHeight));
