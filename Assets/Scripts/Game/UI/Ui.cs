@@ -41,8 +41,8 @@ namespace NuggetCreek.Game.UI
         public static readonly Color Highlight = new Color32(0xF5, 0xC8, 0x62, 0xFF);
         /// <summary>Behind the Mother Lode: near-black earth, the boulder and the hits read on it.</summary>
         public static readonly Color Backdrop = new Color(0.05f, 0.04f, 0.03f, 0.88f);
-        /// <summary>Tint that turns a nugget picture into a shadow of itself.</summary>
-        public static readonly Color Silhouette = new Color(0.06f, 0.07f, 0.06f, 0.9f);
+        /// <summary>Tint for a nugget not found yet: a faded brown stamp on the parchment row.</summary>
+        public static readonly Color Silhouette = new Color(0.20f, 0.13f, 0.08f, 0.55f);
         /// <summary>Tint for the painting of a creek not reached yet.</summary>
         public static readonly Color Locked = new Color(0.3f, 0.3f, 0.3f, 1);
         /// <summary>Black at the given strength: text outlines and drop shadows.</summary>

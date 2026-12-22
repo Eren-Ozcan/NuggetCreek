@@ -77,7 +77,7 @@ namespace NuggetCreek.Game.UI
             Ui.PreferredHeight(privacyChoices, 120);
             Ui.PreferredHeight(Ui.Button("PrivacyPolicy", list, "Privacy Policy", Palette.ButtonAlt,
                 () => Application.OpenURL(Compliance.PrivacyPolicyUrl), out _, 38), 120);
-            deleteButton = Ui.Button("DeleteData", list, "", Palette.Critical, OnDelete, out deleteLabel, 34);
+            deleteButton = Ui.Button("DeleteData", list, "", Palette.TextMuted, OnDelete, out deleteLabel, 34);
             Ui.PreferredHeight(deleteButton, 150);
             cancelDelete = Ui.Button("CancelDelete", list, "Keep my progress", Palette.Button, () => SetConfirming(false), out _, 38);
             Ui.PreferredHeight(cancelDelete, 120);
@@ -89,7 +89,7 @@ namespace NuggetCreek.Game.UI
 
         static Text Section(Transform list, string text)
         {
-            Text label = Ui.Label("Section", list, text, 34, TextAnchor.LowerLeft, Palette.GoldText, FontStyle.Bold);
+            Text label = Ui.Label("Section", list, text, 38, TextAnchor.LowerLeft, Palette.TextMuted, FontStyle.Bold);
             Ui.PreferredHeight(label, 70);
             return label;
         }
@@ -197,6 +197,8 @@ namespace NuggetCreek.Game.UI
         void SetConfirming(bool confirming)
         {
             confirmingDelete = confirming;
+            // Quiet until it is about to happen.
+            deleteButton.image.color = confirming ? Palette.Badge : Palette.TextMuted;
             deleteLabel.SetText(confirming
                 ? "Tap again: this deletes your progress\nand analytics data. It cannot be undone."
                 : "Delete my data");

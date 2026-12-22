@@ -1213,11 +1213,13 @@ namespace NuggetCreek.Game
             Sprite painting = Art.Creek(region);
             creekBadge.sprite = painting;
             creekBadge.color = painting != null ? Color.white : Palette.Water;
-            // Cover the circle: the painting is wider than tall.
+            // Cover the circle whichever way the painting is longer.
             if (painting != null)
             {
                 float aspect = painting.rect.width / painting.rect.height;
-                creekBadge.rectTransform.Place(new Vector2(0.5f - aspect / 2, 0), new Vector2(0.5f + aspect / 2, 1), Vector2.zero, Vector2.zero);
+                var half = new Vector2(Mathf.Max(1, aspect) / 2, Mathf.Max(1, 1 / aspect) / 2);
+                var middle = new Vector2(0.5f, 0.5f);
+                creekBadge.rectTransform.Place(middle - half, middle + half);
             }
         }
 

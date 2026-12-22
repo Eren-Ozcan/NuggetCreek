@@ -83,8 +83,7 @@ namespace NuggetCreek.Game.UI
             gearNoticeShown = false;
             if (focusAmos)
             {
-                Canvas.ForceUpdateCanvases();
-                list.GetComponentInParent<ScrollRect>().verticalNormalizedPosition = 0;
+                Ui.ScrollIntoView(amosRow.Root);
                 amosRow.Root.GetComponent<Image>().color = Palette.Highlight;
                 return;
             }
@@ -226,7 +225,7 @@ namespace NuggetCreek.Game.UI
                 {
                     row.Title.SetText("Amos");
                     string firstCap = NumberFormat.Hours(session.Economy.OfflineCapSeconds(1, session.Stats) / 3600);
-                    row.Detail.SetText($"\"I'll keep panning while you're gone.\" Starts idle income, {firstCap} away cap.");
+                    row.Detail.SetText($"Pans on his own, and up to {firstCap} while you're away.");
                     SetBuy(row, session.AmosNextCost, null, true, "Hire");
                     return;
                 }

@@ -124,6 +124,8 @@ namespace NuggetCreek.Game.UI
                 claimStreak.SetActive(false);
                 rescue.SetActive(false);
                 wash.SetActive(false);
+                foreach (JobRow row in jobs)
+                    row.Claim.SetActive(false);
                 return;
             }
 
@@ -148,8 +150,10 @@ namespace NuggetCreek.Game.UI
                 row.Title.SetText(JobText(session.JobKind(slot), session.JobTarget(slot)));
                 row.Detail.SetText($"{session.JobProgress(slot)}/{session.JobTarget(slot)}");
                 bool claimed = session.JobClaimed(slot);
+                row.Claim.SetActive(true);
                 row.ClaimLabel.SetText(claimed ? "Done" : "+" + Effects.Gems(session.Economy.Config.DailyJobGems));
                 bool can = session.JobDone(slot) && !claimed;
+                row.Claim.image.color = can ? Palette.GemButton : Palette.TextMuted;
                 if (row.Claim.interactable != can)
                     row.Claim.interactable = can;
             }
@@ -157,7 +161,7 @@ namespace NuggetCreek.Game.UI
             AnimateWash(Time.unscaledTime - washedAt);
             wash.SetActive(true);
             bool free = session.CanWashFree;
-            washLabel.SetText(free ? "WASH  (free)" : session.CanWashWithAd ? $"WASH  (watch ad, {session.WashesLeftToday} left)" : "Washed out for today");
+            washLabel.SetText(free ? "WASH  (free)" : session.CanWashWithAd ? (ads.IsLoaded ? $"WASH  (watch ad, {session.WashesLeftToday} left)" : "WASH  (no ad right now)") : "Washed out for today");
             bool canWash = free || (session.CanWashWithAd && ads.IsLoaded);
             if (wash.interactable != canWash)
                 wash.interactable = canWash;
