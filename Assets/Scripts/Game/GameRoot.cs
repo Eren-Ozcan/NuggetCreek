@@ -213,6 +213,7 @@ namespace NuggetCreek.Game
             {
                 motherLode.Tick(dt);
                 creek.TickScenery(dt);
+                creek.HideHint();
             }
             else
             {
@@ -567,7 +568,7 @@ namespace NuggetCreek.Game
             creek = creekRect.gameObject.AddComponent<CreekView>();
             creek.Init(session, HudTop, HudBottom);
             // Above the creek, below the controls, so the Dollar counter stays in view during the event.
-            motherLode = new MotherLodeView(session, root, creekRect, HudTop, SideMargin + SideSize + SideGap);
+            motherLode = new MotherLodeView(session, root, creekRect, HudTop, SideMargin + SideSize + SideGap, HudBottom);
             motherLode.Finished += ShowLodeHaul;
 
             // The controls stay clear of a camera cutout; the water and the dimmed backdrops do not.
@@ -797,6 +798,24 @@ namespace NuggetCreek.Game
             map.Open();
         }
 
+        void OpenGuild()
+        {
+            if (!motherLode.IsActive)
+                guild.Open();
+        }
+
+        void OpenCollection()
+        {
+            if (!motherLode.IsActive)
+                collection.Open();
+        }
+
+        void OpenDaily()
+        {
+            if (!motherLode.IsActive)
+                daily.Open();
+        }
+
         void OpenShop()
         {
             if (motherLode.IsActive)
@@ -892,7 +911,7 @@ namespace NuggetCreek.Game
 
             // The corners: the guild badge on the left; on the right a faint gear, not a tile, so
             // the column under it holds only what comes and goes.
-            guildButton = SquareButton("GuildButton", root, Art.GuildEmblem, Palette.ButtonAlt, () => guild.Open(), out guildLabel);
+            guildButton = SquareButton("GuildButton", root, Art.GuildEmblem, Palette.ButtonAlt, OpenGuild, out guildLabel);
             guildButton.AsRect().Box(new Vector2(0, 1), new Vector2(136, 150), new Vector2(14, -26));
             BuildClaimBar(root);
 
@@ -997,8 +1016,8 @@ namespace NuggetCreek.Game
             mapButton.AsRect().Box(Vector2.zero, new Vector2(150, 150), new Vector2(20, 40));
             // Over the map: the collection and, once collected, the Daily.
             menuColumn = Column("MenuColumn", root, Vector2.zero, new Vector2(20 + (150 - SideSize) / 2, 40 + 150 + SideGap), TextAnchor.LowerLeft);
-            dailyButton = SquareButton("DailyButton", menuColumn, Art.Icon("gift"), Palette.ButtonAlt, () => daily.Open(), out dailyLabel);
-            collectionButton = SquareButton("CollectionButton", menuColumn, Art.NuggetIcon, Palette.ButtonAlt, () => collection.Open(), out collectionLabel);
+            dailyButton = SquareButton("DailyButton", menuColumn, Art.Icon("gift"), Palette.ButtonAlt, OpenDaily, out dailyLabel);
+            collectionButton = SquareButton("CollectionButton", menuColumn, Art.NuggetIcon, Palette.ButtonAlt, OpenCollection, out collectionLabel);
             shopButton = SquareButton("ShopButton", root, Art.Icon("shop"), Palette.GemButton, OpenShop, out shopLabel, 150);
             shopButton.AsRect().Box(new Vector2(1, 0), new Vector2(150, 150), new Vector2(-20, 40));
 
@@ -1355,7 +1374,7 @@ namespace NuggetCreek.Game
         {
             creek.FlyReward("+" + NumberFormat.Dollars(reward), Palette.Gold, creek.ToCreek(Center(dollarsLabel)));
             if (run.GemsPaid > 0)
-                creek.FlyReward("+" + Effects.Gems(run.GemsPaid), Palette.Gem, creek.ToCreek(Center(gemsLabel)), 0.25f);
+                creek.FlyReward("+" + Effects.Gems(run.GemsPaid), Palette.Gem, creek.ToCreek(Center(gemsLabel)), 0.25f, -90);
             if (run.DroppedNugget >= 0)
                 creek.ShowBanner($"NEW BOSS NUGGET!  {GameCatalog.Nuggets[run.DroppedNugget].Name}");
             else if (run.IsBossFight)

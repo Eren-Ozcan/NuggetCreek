@@ -206,6 +206,9 @@ namespace NuggetCreek.Game.UI
             vein.rectTransform.Box(new Vector2(0.5f, 0), new Vector2(520, 60), new Vector2(0, bottomInset + 10));
         }
 
+        /// <summary>The Mother Lode has its own prompt in the same place; the next Tick brings this one back.</summary>
+        public void HideHint() => hint.SetActive(false);
+
         public void Tick(float deltaTime, BigNumber idleEarned)
         {
             if (session == null)
@@ -600,9 +603,9 @@ namespace NuggetCreek.Game.UI
         /// A reward that pops up in the middle of the creek and flies to its counter.
         /// <paramref name="to"/> is in creek pixels from the bottom-left (<see cref="ToCreek"/>).
         /// </summary>
-        public void FlyReward(string text, Color color, Vector2 to, float wait = 0)
+        public void FlyReward(string text, Color color, Vector2 to, float wait = 0, float lower = 0)
         {
-            Vector2 from = area.rect.size * 0.5f;
+            Vector2 from = area.rect.size * 0.5f + new Vector2(0, lower);
             Text label = Legible(Ui.Label("Reward", area, text, 64, TextAnchor.MiddleCenter, color, FontStyle.Bold));
             label.raycastTarget = false;
             label.rectTransform.Box(Vector2.zero, new Vector2(700, 100), from);

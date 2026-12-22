@@ -14,6 +14,11 @@ namespace NuggetCreek.Game.UI
     public sealed class MotherLodeView
     {
         const float BoulderSize = 440;
+        /// <summary>Title, timer and boss bar under the money card.</summary>
+        const float LabelsHeight = 310;
+        /// <summary>The hits and the prompt over the bottom buttons.</summary>
+        const float PromptHeight = 180;
+        const float BossBarInset = 6;
         const float HitPulseSeconds = 0.12f;
         const float StagePulseSeconds = 0.3f;
         /// <summary>How much faster the boulder moves at the corners than in the middle, where most hits land.</summary>
@@ -31,7 +36,10 @@ namespace NuggetCreek.Game.UI
         readonly Text prompt;
         readonly Text title;
         readonly Image bossBar;
+        readonly Text bossLabel;
         readonly RectTransform bossBarBack;
+        readonly float topInset;
+        readonly float bottomInset;
 
         MotherLodeRun run;
         Vector2? lastPointer;
@@ -48,28 +56,35 @@ namespace NuggetCreek.Game.UI
 
         /// <param name="topInset">Screen kept by the controls at the top; the labels start under it.</param>
         /// <param name="sideInset">Width kept by the button columns down both sides; the labels stay between them.</param>
-        public MotherLodeView(GameSession session, Transform canvas, RectTransform area, float topInset = 0, float sideInset = 0)
+        /// <param name="bottomInset">Screen kept by the controls at the bottom; the hits and the prompt sit over it.</param>
+        public MotherLodeView(GameSession session, Transform canvas, RectTransform area, float topInset = 0, float sideInset = 0, float bottomInset = 0)
         {
+            this.topInset = topInset;
+            this.bottomInset = bottomInset;
             this.session = session;
             root = Ui.Image("MotherLode", canvas, Palette.Backdrop).rectTransform;
             root.Place(area.anchorMin, area.anchorMax, area.offsetMin, area.offsetMax);
-            // The boulder starts and ends past the corners; it must not spill over the bars.
+            // The boulder starts and ends past the edges; it must not spill over the bars.
             root.gameObject.AddComponent<RectMask2D>();
 
-            title = Ui.Title("Title", root, "MOTHER LODE!", 64, Palette.Gold);
+            RectTransform page = Ui.SafePage(root);
+            title = Ui.Title("Title", page, "MOTHER LODE!", 64, Palette.Gold);
             float side = Mathf.Max(30, sideInset);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(side, -140 - topInset), new Vector2(-side, -30 - topInset));
             // The wide heading font on a narrow phone; shrink rather than spill.
             FitInto(title, 36);
-            timer = Ui.Label("Timer", root, "", 44, TextAnchor.MiddleCenter, Palette.TextLight, FontStyle.Bold);
+            timer = Ui.Label("Timer", page, "", 44, TextAnchor.MiddleCenter, Palette.TextLight, FontStyle.Bold);
             timer.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -220 - topInset), new Vector2(0, -140 - topInset));
 
             // Boss health (design doc 3.4.1): shrinks as the combo hits land.
-            bossBarBack = Ui.Image("BossBar", root, Palette.Text).rectTransform;
+            bossBarBack = Ui.Panel("BossBar", page, Palette.Text).rectTransform;
             float barSide = Mathf.Max(80, sideInset);
-            bossBarBack.Place(new Vector2(0, 1), Vector2.one, new Vector2(barSide, -290 - topInset), new Vector2(-barSide, -240 - topInset));
-            bossBar = Ui.Image("Health", bossBarBack, Palette.GiantNugget);
-            bossBar.rectTransform.Fill();
+            bossBarBack.Place(new Vector2(0, 1), Vector2.one, new Vector2(barSide, -294 - topInset), new Vector2(-barSide, -230 - topInset));
+            // Red: yellow is kept for gold.
+            bossBar = Ui.Panel("Health", bossBarBack, Palette.Badge);
+            bossBar.rectTransform.Fill(BossBarInset);
+            bossLabel = Ui.Label("BossLabel", bossBarBack, "", 32, TextAnchor.MiddleCenter, Palette.TextLight, FontStyle.Bold);
+            bossLabel.rectTransform.Fill();
 
             for (int i = 0; i < boulders.Length; i++)
                 boulders[i] = Art.Get(BoulderSprites[i]);
@@ -82,10 +97,10 @@ namespace NuggetCreek.Game.UI
             outline.effectColor = Palette.Ink(0.85f);
             outline.effectDistance = new Vector2(4, -4);
 
-            hits = Ui.Label("Hits", root, "", 40, TextAnchor.MiddleCenter, Palette.TextLight, FontStyle.Bold);
-            hits.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -290), new Vector2(0, -210));
-            prompt = Ui.Label("Prompt", root, "Swipe back and forth across the boulder!", 40, TextAnchor.MiddleCenter, Palette.TextLight);
-            prompt.rectTransform.Place(new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(40, -380), new Vector2(-40, -300));
+            hits = Ui.Label("Hits", page, "", 40, TextAnchor.MiddleCenter, Palette.TextLight, FontStyle.Bold);
+            hits.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(0, bottomInset + 100), new Vector2(0, bottomInset + PromptHeight));
+            prompt = Ui.Label("Prompt", page, "Swipe back and forth across the boulder!", 40, TextAnchor.MiddleCenter, Palette.TextLight);
+            prompt.rectTransform.Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, bottomInset + 20), new Vector2(-40, bottomInset + 100));
 
             root.SetActive(false);
         }
@@ -199,13 +214,17 @@ namespace NuggetCreek.Game.UI
             if (run.IsBossFight)
             {
                 float left = 1 - Mathf.Clamp01((float)(run.BossDamage / run.BossHealth));
-                bossBar.rectTransform.anchorMax = new Vector2(left, 1);
+                bossBar.SetActive(left > 0);
+                // Never narrower than its own round ends.
+                bossBar.rectTransform.anchorMax = new Vector2(Mathf.Max(0.1f, left), 1);
+                bossLabel.SetText($"BOSS  {Mathf.CeilToInt(left * 100)}%");
             }
         }
 
         /// <summary>
-        /// From just outside the top-left corner to just outside the bottom-right one over the
-        /// run: quick at the corners, slow through the middle.
+        /// From just past the left edge, under the timer, to just past the right edge, over the
+        /// bottom buttons: quick at the ends, slow through the middle. The controls draw over the
+        /// event, so a path through the corners would hide the boulder and its combo.
         /// </summary>
         void PlaceBoulder()
         {
@@ -213,8 +232,10 @@ namespace NuggetCreek.Game.UI
             float along = t + CornerRush * Mathf.Sin(2 * Mathf.PI * t) / (2 * Mathf.PI);
             Vector2 half = root.rect.size / 2;
             float reach = BoulderSize * 0.35f;
-            var from = new Vector2(-half.x - reach, half.y + reach);
-            var to = new Vector2(half.x + reach, -half.y - reach);
+            float top = half.y - topInset - SafeArea.Top(root) - LabelsHeight - BoulderSize / 2;
+            float bottom = -half.y + bottomInset + SafeArea.Bottom(root) + PromptHeight + BoulderSize / 2;
+            var from = new Vector2(-half.x - reach, top);
+            var to = new Vector2(half.x + reach, Mathf.Min(top, bottom));
             var drift = new Vector2(0, 30 * Mathf.Sin(t * Mathf.PI * 3));
             boulder.anchoredPosition = Vector2.Lerp(from, to, along) + drift;
         }
