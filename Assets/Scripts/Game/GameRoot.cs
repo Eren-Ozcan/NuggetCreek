@@ -1196,7 +1196,7 @@ namespace NuggetCreek.Game
         void AddCrewFace(string id, bool amos)
         {
             Button face = Ui.Button("Crew_" + id, crewColumn, "", Palette.Card, () => OpenUpgrades(amos), out Text label, 20);
-            face.AsRect().sizeDelta = new Vector2(SideSize - 14, SideSize - 14);
+            face.AsRect().sizeDelta = new Vector2(SideSize, SideSize);
             Image picture = Ui.Icon("Face", face.transform, Art.Portrait(id), Palette.Amos);
             picture.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(8, 8 + Ui.Lip), new Vector2(-8, -8));
             label.SetText("");

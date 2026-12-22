@@ -28,7 +28,7 @@ namespace NuggetCreek.Game.UI
             this.ads = ads;
             root = Ui.Image("CrateModal", canvas, Palette.Dim).rectTransform.Fill();
             RectTransform card = Ui.Panel("Card", root, Palette.Card).rectTransform
-                .Box(new Vector2(0.5f, 0.5f), new Vector2(900, 980));
+                .Box(new Vector2(0.5f, 0.5f), new Vector2(900, 860));
             Ui.CloseButton(card, Close);
 
             // Kept clear of the close button in the corner (120 wide, 20 in); shrinks rather than running under it.

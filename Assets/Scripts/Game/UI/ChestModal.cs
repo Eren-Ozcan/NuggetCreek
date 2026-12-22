@@ -12,6 +12,11 @@ namespace NuggetCreek.Game.UI
     /// </summary>
     public sealed class ChestModal
     {
+        const float CardWidth = 940;
+        /// <summary>Card heights: with only the clock, with the reward, and with the swap button as well.</summary>
+        const float LockedHeight = 1050;
+        const float RewardHeight = 1270;
+        const float SwapHeight = 1405;
         const float ShakeSeconds = 0.35f;
         const float OpeningSeconds = 0.2f;
         const float PopSeconds = 0.3f;
@@ -19,6 +24,7 @@ namespace NuggetCreek.Game.UI
         readonly GameSession session;
         readonly IRewardedAds ads;
         readonly RectTransform root;
+        readonly RectTransform card;
         readonly Text status;
         readonly Text reward;
         readonly Button openNow;
@@ -26,6 +32,7 @@ namespace NuggetCreek.Game.UI
         readonly Button open;
         readonly Button doubleButton;
         readonly Button collect;
+        readonly Text collectLabel;
         readonly Button swap;
         readonly Text swapLabel;
         readonly Image picture;
@@ -46,8 +53,8 @@ namespace NuggetCreek.Game.UI
             this.session = session;
             this.ads = ads;
             root = Ui.Image("ChestModal", canvas, Palette.Dim).rectTransform.Fill();
-            RectTransform card = Ui.Panel("Card", root, Palette.Card).rectTransform
-                .Box(new Vector2(0.5f, 0.5f), new Vector2(940, 1380));
+            card = Ui.Panel("Card", root, Palette.Card).rectTransform
+                .Box(new Vector2(0.5f, 0.5f), new Vector2(CardWidth, LockedHeight));
 
             Text title = Ui.Title("Title", card, "CREEK CHEST", 56, Palette.TextLight);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(0, -130), new Vector2(0, -30));
@@ -69,16 +76,16 @@ namespace NuggetCreek.Game.UI
             reward.rectTransform.Place(Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -100));
 
             openNow = Ui.Button("OpenNow", card, "", Palette.GemButton, OpenNow, out openNowLabel, 40);
-            openNow.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 170), new Vector2(-40, 290));
+            openNow.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 180), new Vector2(-40, 180 + Ui.TapHeight));
             open = Ui.Button("OpenChest", card, "Open", Palette.Button, Claim, out _, 44);
-            open.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 170), new Vector2(-40, 290));
+            open.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 180), new Vector2(-40, 180 + Ui.TapHeight));
             doubleButton = Ui.Button("ChestDouble", card, "x2  (watch ad)", Palette.Ad, WatchDouble, out _, 40);
-            doubleButton.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 170), new Vector2(-40, 290));
-            collect = Ui.Button("ChestCollect", card, "Collect", Palette.ButtonAlt, Close, out _, 40);
-            collect.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 40), new Vector2(-40, 150));
+            doubleButton.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 180), new Vector2(-40, 180 + Ui.TapHeight));
+            collect = Ui.Button("ChestCollect", card, "Collect", Palette.ButtonAlt, Close, out collectLabel, 40);
+            collect.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 40), new Vector2(-40, 40 + Ui.TapHeight));
             // New gear that outranks a worn piece while every slot is full can swap in from here.
             swap = Ui.Button("ChestSwap", card, "", Palette.Button, Swap, out swapLabel, 36);
-            swap.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 305), new Vector2(-40, 425));
+            swap.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 320), new Vector2(-40, 320 + Ui.TapHeight));
 
             Close();
         }
@@ -90,6 +97,7 @@ namespace NuggetCreek.Game.UI
                 return;
             session.StartChest();
             shown = null;
+            card.sizeDelta = new Vector2(CardWidth, LockedHeight);
             root.SetActive(true);
             Refresh();
         }
@@ -107,6 +115,9 @@ namespace NuggetCreek.Game.UI
         {
             if (!IsOpen)
                 return;
+            float height = shown == null ? LockedHeight : swapOffered ? SwapHeight : RewardHeight;
+            card.sizeDelta = new Vector2(CardWidth, Mathf.MoveTowards(card.sizeDelta.y, height, 1600 * Time.unscaledDeltaTime));
+            collectLabel.SetText(shown == null ? "Close" : "Collect");
             if (shown != null)
             {
                 AnimateOpening(Time.unscaledTime - openedAt);

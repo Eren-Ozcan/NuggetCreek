@@ -33,7 +33,7 @@ namespace NuggetCreek.Game.UI
             this.ads = ads;
             root = Ui.Image("PouchModal", canvas, Palette.Dim).rectTransform.Fill();
             RectTransform card = Ui.Panel("Card", root, Palette.Card).rectTransform
-                .Box(new Vector2(0.5f, 0.5f), new Vector2(900, 1000));
+                .Box(new Vector2(0.5f, 0.5f), new Vector2(900, 890));
             Ui.CloseButton(card, Close);
 
             // Kept clear of the close button in the corner (120 wide, 20 in); shrinks rather than running under it.
@@ -55,11 +55,11 @@ namespace NuggetCreek.Game.UI
             status.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -660), new Vector2(-40, -560));
 
             openButton = Ui.Button("PouchOpen", card, "", Palette.Ad, WatchAd, out openLabel, 40);
-            openButton.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 170), new Vector2(-40, 290));
+            openButton.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 180), new Vector2(-40, 180 + Ui.TapHeight));
             throwButton = Ui.Button("PouchThrow", card, "Throw away", Palette.ButtonAlt, Throw, out _, 36);
-            throwButton.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 40), new Vector2(-40, 150));
+            throwButton.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 40), new Vector2(-40, 40 + Ui.TapHeight));
             collect = Ui.Button("PouchCollect", card, "Collect", Palette.GemButton, Close, out _, 40);
-            collect.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 40), new Vector2(-40, 150));
+            collect.AsRect().Place(Vector2.zero, new Vector2(1, 0), new Vector2(40, 40), new Vector2(-40, 40 + Ui.TapHeight));
 
             root.SetActive(false);
         }

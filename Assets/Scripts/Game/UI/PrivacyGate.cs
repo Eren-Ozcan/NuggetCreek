@@ -27,7 +27,7 @@ namespace NuggetCreek.Game.UI
         {
             root = Ui.Image("PrivacyGate", canvas, Palette.Background).rectTransform.Fill();
             RectTransform card = Ui.Panel("Card", root, Palette.Card).rectTransform
-                .Box(new Vector2(0.5f, 0.5f), new Vector2(960, 1240));
+                .Box(new Vector2(0.5f, 0.5f), new Vector2(960, 1100));
 
             Text title = Ui.Title("Title", card, "Welcome to Nugget Creek", 56, Palette.TextLight);
             title.rectTransform.Place(new Vector2(0, 1), Vector2.one, new Vector2(40, -150), new Vector2(-40, -40));

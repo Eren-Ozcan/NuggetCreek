@@ -52,7 +52,7 @@ namespace NuggetCreek.Game.UI
             this.session = session;
             root = Ui.Image("CandidateModal", canvas, Palette.Dim).rectTransform.Fill();
             RectTransform card = Ui.Panel("Card", root, Palette.Card).rectTransform
-                .Box(new Vector2(0.5f, 0.5f), new Vector2(940, 1080));
+                .Box(new Vector2(0.5f, 0.5f), new Vector2(940, 1130));
             Card = card;
 
             Text title = Ui.Title("Title", card, "NEW CREW", 56, Palette.TextLight);
@@ -128,12 +128,12 @@ namespace NuggetCreek.Game.UI
         Slot AddSlot(RectTransform card, int position)
         {
             var slot = new Slot();
-            const float height = 300;
+            const float height = 340;
             slot.Root = Ui.Panel("Candidate", card, Palette.Well).rectTransform
-                .Box(new Vector2(0.5f, 1), new Vector2(860, height), new Vector2(0, -220 - position * 330));
+                .Box(new Vector2(0.5f, 1), new Vector2(860, height), new Vector2(0, -220 - position * 355));
             // Smaller than the card so the effect text keeps room above the Hire button.
             // Built with any portrait; Refresh swaps in the candidate's own.
-            float inset = Ui.RowPicture(slot.Root, height - 80, Art.Portrait(GameCatalog.Crew[0].Id), out slot.Portrait);
+            float inset = Ui.RowPicture(slot.Root, height - 120, Art.Portrait(GameCatalog.Crew[0].Id), out slot.Portrait);
 
             slot.Name = Ui.Label("Name", slot.Root, "", 46, TextAnchor.UpperLeft, Palette.TextLight, FontStyle.Bold);
             slot.Name.rectTransform.Place(Vector2.zero, Vector2.one, new Vector2(inset, 0), new Vector2(-30, -26));
