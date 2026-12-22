@@ -38,6 +38,9 @@ namespace NuggetCreek.Game.UI
             root.SetActive(true);
         }
 
+        /// <summary>Back is a "Not now".</summary>
+        public void Back() => Answer(false);
+
         void Answer(bool yes)
         {
             root.SetActive(false);

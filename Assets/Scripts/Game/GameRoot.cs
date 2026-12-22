@@ -4,6 +4,7 @@ using System.Globalization;
 using NuggetCreek.Core;
 using NuggetCreek.Game.UI;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -119,6 +120,7 @@ namespace NuggetCreek.Game
         bool wasPaused;
         bool pausedUnderAd;
         double pausedMonotonic;
+        ExitCard exitCard;
         RectTransform canvasRect;
         Vector2 shownInsets;
         float settledFor;
@@ -191,6 +193,7 @@ namespace NuggetCreek.Game
             }
             float dt = Time.deltaTime;
             FollowSafeArea();
+            HandleBack();
             UpdateTrustedDay();
             ads.Tick(Time.unscaledDeltaTime);
             if (!ReferenceEquals(interstitials, ads))
@@ -204,7 +207,7 @@ namespace NuggetCreek.Game
             BigNumber idle = session.TickIdle(dt);
             session.TickCandidates(dt);
             bool modalOpen = upgrades.IsOpen || map.IsOpen || offlineModal.IsOpen || candidateModal.IsOpen || collection.IsOpen || chestModal.IsOpen || guild.IsOpen || daily.IsOpen || shop.IsOpen
-                || gate.IsOpen || settings.IsOpen || cloudChoice.IsOpen || crateModal.IsOpen || pouchModal.IsOpen;
+                || gate.IsOpen || settings.IsOpen || cloudChoice.IsOpen || crateModal.IsOpen || pouchModal.IsOpen || notifAsk.IsOpen || exitCard.IsOpen;
             // Pete's lessons take the screen: the creek only listens on a river step.
             creek.InputEnabled = !modalOpen && (!tutorial.IsActive || tutorial.RiverOpen);
             creek.Floaters.Hold = tutorial.IsActive;
@@ -246,12 +249,13 @@ namespace NuggetCreek.Game
             settings.Refresh();
             candidateModal.Refresh();
 
-            // A lesson waits for a calm screen and pauses under anything that takes it over; it
-            // may start over the crew offer, which opens by itself when a creek brings one.
+            // A lesson waits for a calm screen and pauses under anything that takes it over. Only the
+            // free hire starts over the crew offer: any other would point at controls beneath it.
             bool screenTaken = motherLode.IsActive || offlineModal.IsOpen || gate.IsOpen || cloudChoice.IsOpen || notifAsk.IsOpen
                 || ReturnTakesScreen || store.IsBusy;
             bool panelOpen = upgrades.IsOpen || map.IsOpen || collection.IsOpen || chestModal.IsOpen || guild.IsOpen || daily.IsOpen
-                || shop.IsOpen || settings.IsOpen || crateModal.IsOpen || pouchModal.IsOpen;
+                || shop.IsOpen || settings.IsOpen || crateModal.IsOpen || pouchModal.IsOpen || exitCard.IsOpen
+                || (candidateModal.IsOpen && session.NextPeteLine() != PeteLine.FreeHire);
             tutorial.Tick(Time.unscaledDeltaTime, screenTaken, !panelOpen && !creek.ShowPlaying);
 
             autosaveIn -= Time.unscaledDeltaTime;
@@ -646,6 +650,8 @@ namespace NuggetCreek.Game
             // Over every panel a lesson opens; the gate and the choices below still cover it.
             tutorial = new PeteTutorial(session, root, FindCue);
             tutorial.Finished += _ => Save();
+            exitCard = new ExitCard(root);
+            exitCard.Leave += LeaveGame;
             // Over every panel: a return can come while one is open.
             BuildOfflineModal(root);
             // Last, so it covers everything on a first launch.
@@ -664,8 +670,9 @@ namespace NuggetCreek.Game
             screens = new ScreenTracker(session.Events, () => tutorial.IsActive)
                 .Add("privacy", () => gate.IsOpen)
                 .Add("cloud_choice", () => cloudChoice.IsOpen)
-                .Add("notif_ask", () => notifAsk.IsOpen)
                 .Add("offline", () => offlineModal.IsOpen)
+                .Add("exit", () => exitCard.IsOpen)
+                .Add("notif_ask", () => notifAsk.IsOpen)
                 .Add("crew_candidates", () => candidateModal.IsOpen)
                 .Add("chest", () => chestModal.IsOpen)
                 .Add("crate", () => crateModal.IsOpen)
@@ -711,6 +718,51 @@ namespace NuggetCreek.Game
                 return;
             shownInsets = insets;
             creek.SetStage(HudTop + insets.x, HudBottom + insets.y);
+        }
+
+        // --- Android Back (design doc 12.2) ---
+
+        /// <summary>
+        /// Back closes what is on top and asks before leaving from the creek. Screens that need an
+        /// answer (the age question, two saves, a lesson, a haul) stay.
+        /// </summary>
+        void HandleBack()
+        {
+            Keyboard keyboard = Keyboard.current;
+            if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
+                GoBack();
+        }
+
+        public void GoBack()
+        {
+            if (gate.IsOpen || cloudChoice.IsOpen || store.IsBusy || ads.IsShowing || interstitials.IsShowing || permissionPending)
+                return;
+            if (offlineModal.IsOpen) offlineModal.Back();
+            else if (exitCard.IsOpen) exitCard.Close();
+            else if (tutorial.IsActive || motherLode.IsActive) return;
+            else if (settings.IsOpen) settings.Close();
+            else if (shop.IsOpen) shop.Back();
+            else if (notifAsk.IsOpen) notifAsk.Back();
+            else if (candidateModal.IsOpen) candidateModal.Close();
+            else if (map.IsOpen) map.Close();
+            else if (daily.IsOpen) daily.Close();
+            else if (guild.IsOpen) guild.Back();
+            else if (pouchModal.IsOpen) pouchModal.Close();
+            else if (crateModal.IsOpen) crateModal.Close();
+            else if (chestModal.IsOpen) chestModal.Close();
+            else if (collection.IsOpen) collection.Close();
+            else if (upgrades.IsOpen) upgrades.Close();
+            else exitCard.Open();
+        }
+
+        /// <summary>Sends the game to the background, the same as Home: the pause saves and plans the notifications.</summary>
+        static void LeaveGame()
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            using (var unity = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+            using (AndroidJavaObject activity = unity.GetStatic<AndroidJavaObject>("currentActivity"))
+                activity.Call<bool>("moveTaskToBack", true);
+#endif
         }
 
         // --- Cloud backup (design doc 13.1) ---

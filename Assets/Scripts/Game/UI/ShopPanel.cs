@@ -130,6 +130,15 @@ namespace NuggetCreek.Game.UI
             Show(start);
         }
 
+        /// <summary>Back closes an opened gear box first, then the shop.</summary>
+        public void Back()
+        {
+            if (boxReveal.IsOpen)
+                boxReveal.Close();
+            else
+                Close();
+        }
+
         public void Close()
         {
             boxReveal.Close();

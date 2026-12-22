@@ -167,6 +167,15 @@ namespace NuggetCreek.Game.UI
 
         public void Close() => root.SetActive(false);
 
+        /// <summary>Back closes the claim card first, then the panel.</summary>
+        public void Back()
+        {
+            if (ConfirmOpen)
+                confirm.SetActive(false);
+            else
+                Close();
+        }
+
         void CloseConfirm() => confirm.SetActive(false);
 
         public void Refresh()
