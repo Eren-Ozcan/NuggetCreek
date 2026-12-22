@@ -92,6 +92,7 @@ namespace NuggetCreek.Game.UI
         int index;
         LessonStep step;
         CueTarget target;
+        ScrollRect heldList;
         bool pressed;
         bool tapped;
         long catchesAtStart;
@@ -348,13 +349,37 @@ namespace NuggetCreek.Game.UI
         {
             if (step == null || step.Until != Until.Press || target == null)
                 return;
+            HoldList();
             foreach (Button button in target.Buttons)
                 if (button != null && watched.Add(button))
                     button.onClick.AddListener(OnPressed);
         }
 
+        /// <summary>
+        /// A flick must not carry the cued control off the screen: it is the only thing that takes
+        /// a tap, so the lesson could never end.
+        /// </summary>
+        void HoldList()
+        {
+            ScrollRect list = target.Frame != null ? target.Frame.GetComponentInParent<ScrollRect>() : null;
+            if (list == null || list == heldList)
+                return;
+            ReleaseList();
+            heldList = list;
+            list.StopMovement();
+            list.enabled = false;
+        }
+
+        void ReleaseList()
+        {
+            if (heldList != null)
+                heldList.enabled = true;
+            heldList = null;
+        }
+
         void Unwatch()
         {
+            ReleaseList();
             foreach (Button button in watched)
                 if (button != null)
                     button.onClick.RemoveListener(OnPressed);
